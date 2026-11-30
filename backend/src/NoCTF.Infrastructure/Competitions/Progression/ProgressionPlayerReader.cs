@@ -50,7 +50,7 @@ public sealed class ProgressionPlayerReader(
                 .Select(fact => fact.CompetitionChallengeId!.Value)
                 .Distinct().ToArrayAsync(ct)).ToHashSet();
         var evaluation = ProgressionGraphRules.Evaluate(
-            graph.ToDomainNodes(), graph.ToDomainEdges(), completed);
+            graph.ToDomainNodes(), graph.ToDomainEdges(), completed, graph.AllowOutOfOrderChallenges);
         var challengeDetails = await db.CompetitionChallenges.IgnoreQueryFilters().AsNoTracking()
             .Where(item => challengeIds.Contains(item.Id))
             .Join(db.Challenges.IgnoreQueryFilters().AsNoTracking(), item => item.ChallengeId,
@@ -79,7 +79,8 @@ public sealed class ProgressionPlayerReader(
                     challengeDetails.GetValueOrDefault(node.ResourceId)?.Title
                         ?? string.Empty,
                     null, challengeDetails.GetValueOrDefault(node.ResourceId)?.Direction,
-                    state.Active, state.Complete, node.RequiresPrerequisites, null),
+                    state.Active, state.Complete,
+                    node.RequiresPrerequisites && !graph.AllowOutOfOrderChallenges, null),
                 ProgressionNodeKind.Badge => new PlayerProgressionNode(
                     node.Id, node.Kind, node.ResourceId,
                     badgeDetails.GetValueOrDefault(node.ResourceId)?.Name

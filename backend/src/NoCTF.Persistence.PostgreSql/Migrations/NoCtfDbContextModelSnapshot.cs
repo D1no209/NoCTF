@@ -3303,6 +3303,10 @@ namespace NoCTF.Persistence.PostgreSql.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("competition_id");
 
+                    b.Property<bool>("AllowOutOfOrderChallenges")
+                        .HasColumnType("boolean")
+                        .HasColumnName("allow_out_of_order_challenges");
+
                     b.Property<Guid>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("uuid")

@@ -4,7 +4,7 @@ import type { AdminCompetitionsByIdProgressionPageViewState } from '~/features/r
 
 const props = defineProps<{ state: AdminCompetitionsByIdProgressionPageViewState }>()
 const {
-  competition, canWrite, enabled, showPlayerMap, nodes, edges, badges,
+  competition, canWrite, enabled, showPlayerMap, allowOutOfOrderChallenges, nodes, edges, badges,
   availableChallenges, filteredChallenges, challengeSearch, challengeDirection,
   challengeDirections, loading, saving, badgeSaving, error,
   selectedNode, selectedEdge, selectedCount, newBadgeName, newBadgeDescription, newBadgeImage,
@@ -48,6 +48,10 @@ const {
       <div class="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2">
         <Field orientation="horizontal"><Switch id="progression-enabled" v-model="enabled" :disabled="!canWrite" /><FieldLabel for="progression-enabled">{{ $t('progression.enable') }}</FieldLabel></Field>
         <Field orientation="horizontal"><Switch id="progression-show-map" v-model="showPlayerMap" :disabled="!canWrite" /><FieldLabel for="progression-show-map">{{ $t('progression.showMap') }}</FieldLabel></Field>
+        <Field orientation="horizontal">
+          <Switch id="progression-allow-out-of-order-challenges" v-model="allowOutOfOrderChallenges" :disabled="!canWrite || !enabled" />
+          <FieldLabel for="progression-allow-out-of-order-challenges">{{ $t('progression.allowOutOfOrderChallenges') }}</FieldLabel>
+        </Field>
         <p class="text-xs text-muted-foreground sm:col-span-2">{{ $t('progression.saveWarning') }}</p>
       </div>
 

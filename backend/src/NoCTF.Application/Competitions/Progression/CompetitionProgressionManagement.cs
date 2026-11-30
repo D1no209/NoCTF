@@ -18,6 +18,7 @@ public sealed record CompetitionProgressionView(
     Guid CompetitionId,
     bool Enabled,
     bool ShowPlayerMap,
+    bool AllowOutOfOrderChallenges,
     Guid? ConcurrencyStamp,
     long Revision,
     IReadOnlyList<ProgressionNodeDraft> Nodes,
@@ -30,7 +31,8 @@ public sealed record SaveCompetitionProgressionCommand(
     bool ShowPlayerMap,
     IReadOnlyList<ProgressionNodeDraft> Nodes,
     IReadOnlyList<ProgressionEdgeDraft> Edges,
-    DateTimeOffset Now);
+    DateTimeOffset Now,
+    bool? AllowOutOfOrderChallenges = null);
 
 public enum CompetitionProgressionSaveFailure : short
 {

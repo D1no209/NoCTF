@@ -11,6 +11,7 @@ public sealed class CompetitionProgression : IConcurrencyTracked
     public long Revision { get; set; }
     public bool Enabled { get; set; }
     public bool ShowPlayerMap { get; set; }
+    public bool AllowOutOfOrderChallenges { get; set; }
     public List<ProgressionNode> Nodes { get; set; } = [];
     public List<ProgressionEdge> Edges { get; set; } = [];
 }

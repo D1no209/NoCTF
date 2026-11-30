@@ -80,8 +80,10 @@ public sealed class ChallengeTimingPreviewReader(NoCtfDbContext db, ILeaderboard
             if (Completion(team, false) > 0) oldSet.Add(challenge.Id); else oldSet.Remove(challenge.Id);
             var newSet = new HashSet<Guid>(oldSet);
             if (Completion(team, true) > 0) newSet.Add(challenge.Id); else newSet.Remove(challenge.Id);
-            var oldGraph = ProgressionGraphRules.Evaluate(graph.Nodes, graph.Edges, oldSet);
-            var newGraph = ProgressionGraphRules.Evaluate(graph.Nodes, graph.Edges, newSet);
+            var oldGraph = ProgressionGraphRules.Evaluate(
+                graph.Nodes, graph.Edges, oldSet, graph.AllowOutOfOrderChallenges);
+            var newGraph = ProgressionGraphRules.Evaluate(
+                graph.Nodes, graph.Edges, newSet, graph.AllowOutOfOrderChallenges);
             return oldGraph.Nodes.Count(x => x.Value != newGraph.Nodes[x.Key]);
         }
         static string Blood(ScoreboardProjection projection, Guid team) => string.Join(',', projection.EntryAllocations

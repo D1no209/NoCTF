@@ -42,6 +42,7 @@ export function useAdminCompetitionsByIdProgressionPage() {
   const { competitionId, canWrite, competition } = useCompetitionAdmin()
   const enabled = ref(false)
   const showPlayerMap = ref(false)
+  const allowOutOfOrderChallenges = ref(false)
   const stamp = ref<string | null>(null)
   const nodes = shallowRef<CanvasNode[]>([])
   const edges = shallowRef<GateEdge[]>([])
@@ -141,6 +142,7 @@ export function useAdminCompetitionsByIdProgressionPage() {
     }
     enabled.value = graph.enabled ?? false
     showPlayerMap.value = graph.showPlayerMap ?? false
+    allowOutOfOrderChallenges.value = graph.allowOutOfOrderChallenges ?? false
     stamp.value = graph.concurrencyStamp ?? null
     nodes.value = (graph.nodes ?? []).map(node => {
       const kind = node.kind === 1 ? 1 : 0
@@ -330,6 +332,7 @@ export function useAdminCompetitionsByIdProgressionPage() {
       body: {
         expectedConcurrencyStamp: stamp.value,
         enabled: enabled.value, showPlayerMap: showPlayerMap.value,
+        allowOutOfOrderChallenges: allowOutOfOrderChallenges.value,
         nodes: nodes.value.map(node => ({
           id: node.id, kind: node.data!.kind,
           requiresPrerequisites: node.data!.requiresPrerequisites,
@@ -442,7 +445,7 @@ export function useAdminCompetitionsByIdProgressionPage() {
   })
   const ProgressionCanvas = markRaw(ProgressionCanvasComponent)
   return {
-    competition, canWrite, enabled, showPlayerMap, nodes, edges, badges,
+    competition, canWrite, enabled, showPlayerMap, allowOutOfOrderChallenges, nodes, edges, badges,
     challenges, availableChallenges, filteredChallenges, challengeSearch,
     challengeDirection, challengeDirections, loading, saving, badgeSaving, error,
     selectedNode, selectedEdge, selectedCount, newBadgeName, newBadgeDescription, newBadgeImage,

@@ -25,7 +25,7 @@ public sealed record ProgressionEdgeContract(
     Guid Id, Guid SourceNodeId, Guid TargetNodeId,
     ProgressionPrerequisiteCondition Condition);
 public sealed record CompetitionProgressionContract(
-    Guid CompetitionId, bool Enabled, bool ShowPlayerMap,
+    Guid CompetitionId, bool Enabled, bool ShowPlayerMap, bool AllowOutOfOrderChallenges,
     Guid? ConcurrencyStamp, long Revision,
     ProgressionNodeContract[] Nodes, ProgressionEdgeContract[] Edges);
 
@@ -57,7 +57,7 @@ public sealed class GetCompetitionProgressionEndpoint(
 internal static class ProgressionProtocol
 {
     public static CompetitionProgressionContract ToContract(CompetitionProgressionView view) => new(
-        view.CompetitionId, view.Enabled, view.ShowPlayerMap,
+        view.CompetitionId, view.Enabled, view.ShowPlayerMap, view.AllowOutOfOrderChallenges,
         view.ConcurrencyStamp, view.Revision,
         view.Nodes.Select(node => new ProgressionNodeContract(
             node.Id, node.Kind, node.RequiresPrerequisites,

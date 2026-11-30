@@ -54,7 +54,8 @@ public static class ProgressionGraphRules
     public static ProgressionGraphEvaluation Evaluate(
         IReadOnlyCollection<ProgressionNode> nodes,
         IReadOnlyCollection<ProgressionEdge> edges,
-        IReadOnlySet<Guid> completedChallengeIds)
+        IReadOnlySet<Guid> completedChallengeIds,
+        bool allowOutOfOrderChallenges = false)
     {
         var failure = Validate(nodes, edges);
         if (failure is not null)
@@ -67,7 +68,8 @@ public static class ProgressionGraphRules
         var activeBadges = new HashSet<Guid>();
         foreach (var node in order)
         {
-            var active = !node.RequiresPrerequisites
+            var active = (allowOutOfOrderChallenges && node is ChallengeProgressionNode)
+                || !node.RequiresPrerequisites
                 || !incoming.TryGetValue(node.Id, out var requirements)
                 || requirements.All(edge => edge.Condition == ProgressionPrerequisiteCondition.Completed
                     ? states[edge.SourceNodeId].Complete

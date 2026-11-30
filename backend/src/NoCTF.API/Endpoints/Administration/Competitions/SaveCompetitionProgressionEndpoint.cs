@@ -14,6 +14,7 @@ public sealed class SaveCompetitionProgressionRequest
     public Guid? ExpectedConcurrencyStamp { get; set; }
     public bool Enabled { get; set; }
     public bool ShowPlayerMap { get; set; }
+    public bool? AllowOutOfOrderChallenges { get; set; }
     public ProgressionNodeContract[] Nodes { get; set; } = [];
     public ProgressionEdgeContract[] Edges { get; set; } = [];
 }
@@ -87,7 +88,7 @@ public sealed class SaveCompetitionProgressionEndpoint(
                 node.RequiresPrerequisites)).ToArray(),
             request.Edges.Select(edge => new ProgressionEdgeDraft(
                 edge.Id, edge.SourceNodeId, edge.TargetNodeId, edge.Condition)).ToArray(),
-            clock.GetUtcNow()), ct);
+            clock.GetUtcNow(), request.AllowOutOfOrderChallenges), ct);
         return result.Failure switch
         {
             null => TypedResults.Ok(ProgressionProtocol.ToContract(result.Progression!)),

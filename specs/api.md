@@ -170,6 +170,7 @@ POST /api/v1/competitions/{competitionId}/challenges/{competitionChallengeId}/hi
 
 CTF 闯关图只传节点、边、条件与本队状态，不传画布坐标；布局由客户端生成。
 题目详情直接通过 GET 读取，保持只读并按最新闯关规则独立执行权限检查。
+管理端闯关配置的 `allowOutOfOrderChallenges` 可解除题目前驱限制。`enabled`、`showPlayerMap` 和勋章前驱条件独立生效。
 不记录队伍的节点访问历史，也不要求选手进入题目时提交地图修订；规则变化后仍开放的题目可以直接进入。
 选手图不返回访问状态或首次打开时间，默认聚焦可进入且未完成的题目。
 

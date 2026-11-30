@@ -44,7 +44,7 @@ public sealed class ProgressionGraphReadCache(IFusionCacheProvider caches)
         cache.RemoveAsync(BadgeKey(competitionId), token: ct).AsTask();
 
     private static string Key(Guid competitionId) =>
-        $"progression:graph:v3:{competitionId:N}";
+        $"progression:graph:v4:{competitionId:N}";
 
     private static string BadgeKey(Guid competitionId) =>
         $"progression:badges:{competitionId:N}";
@@ -53,12 +53,13 @@ public sealed class ProgressionGraphReadCache(IFusionCacheProvider caches)
 public sealed record ProgressionGraphSnapshot(
     bool Enabled,
     bool ShowPlayerMap,
+    bool AllowOutOfOrderChallenges,
     long Revision,
     ProgressionGraphNodeSnapshot[] Nodes,
     ProgressionGraphEdgeSnapshot[] Edges)
 {
     public static ProgressionGraphSnapshot From(CompetitionProgression graph) => new(
-        graph.Enabled, graph.ShowPlayerMap, graph.Revision,
+        graph.Enabled, graph.ShowPlayerMap, graph.AllowOutOfOrderChallenges, graph.Revision,
         graph.Nodes.Select(node => node switch
         {
             ChallengeProgressionNode challenge => new ProgressionGraphNodeSnapshot(

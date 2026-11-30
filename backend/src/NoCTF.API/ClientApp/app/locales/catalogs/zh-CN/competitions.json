@@ -8,6 +8,7 @@
   "progression.ctfOnly": "闯关图目前只支持 CTF 比赛。",
   "progression.enable": "启用闯关规则",
   "progression.showMap": "向选手显示闯关图",
+  "progression.allowOutOfOrderChallenges": "允许按任意顺序答题",
   "progression.saveWarning": "保存后立即对所有队伍生效，可能锁定题目或撤销勋章；未导入的题目仍按普通规则开放。",
   "progression.challengeCatalog": "赛事题目",
   "progression.challengeImportHint": "每道题只能导入一次。",

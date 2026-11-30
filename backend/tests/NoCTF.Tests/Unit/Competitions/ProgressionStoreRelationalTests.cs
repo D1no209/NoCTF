@@ -157,9 +157,33 @@ public sealed class ProgressionStoreRelationalTests
         await Assert.That(await access.IsActiveAsync(
             competitionId, secondInstanceId, teamId, CancellationToken.None)).IsFalse();
 
-        var ungated = await store.SaveAsync(draft with
+        var openRoute = await store.SaveAsync(draft with
         {
             ExpectedConcurrencyStamp = first.Progression!.ConcurrencyStamp,
+            ShowPlayerMap = true,
+            AllowOutOfOrderChallenges = true
+        }, CancellationToken.None);
+        await Assert.That(openRoute.Failure).IsNull();
+        await Assert.That((await store.ReadAsync(competitionId, CancellationToken.None))!
+            .AllowOutOfOrderChallenges).IsTrue();
+        await Assert.That(await access.IsActiveAsync(
+            competitionId, secondInstanceId, teamId, CancellationToken.None)).IsTrue();
+        var statuses = await access.ReadStatusesAsync(competitionId, teamId, CancellationToken.None);
+        await Assert.That(statuses[secondInstanceId].Active).IsTrue();
+        var map = await new ProgressionPlayerReader(db, graphCache).ReadAsync(
+            competitionId, teamId, CancellationToken.None);
+        await Assert.That(map.Edges.Count).IsEqualTo(draft.Edges.Count);
+        var openChallenge = map.Nodes.Single(node => node.Id == secondNodeId);
+        await Assert.That(openChallenge.Active).IsTrue();
+        await Assert.That(openChallenge.Complete).IsFalse();
+        await Assert.That(openChallenge.RequiresPrerequisites).IsFalse();
+        await Assert.That(map.Nodes.Single(node => node.Id == badgeNodeId).Active).IsFalse();
+        await Assert.That(await db.UserBadgeGrants.CountAsync()).IsEqualTo(0);
+
+        var ungated = await store.SaveAsync(draft with
+        {
+            ExpectedConcurrencyStamp = openRoute.Progression!.ConcurrencyStamp,
+            AllowOutOfOrderChallenges = false,
             Nodes = draft.Nodes.Select(node => node.Id == badgeNodeId || node.Id == secondNodeId
                 ? node with { RequiresPrerequisites = false } : node).ToArray(),
             Now = now.AddSeconds(1)

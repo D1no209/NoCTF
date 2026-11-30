@@ -33,7 +33,7 @@ public sealed class CompetitionProgressionStore(
             .AsSplitQuery()
             .SingleOrDefaultAsync(item => item.CompetitionId == competitionId, ct);
         return graph is null
-            ? new(competitionId, false, false, null, 0, [], [])
+            ? new(competitionId, false, false, false, null, 0, [], [])
             : ToView(graph);
     }
 
@@ -120,6 +120,8 @@ public sealed class CompetitionProgressionStore(
         ApplyEdges(graph, edges);
         graph.Enabled = command.Enabled;
         graph.ShowPlayerMap = command.ShowPlayerMap;
+        if (command.AllowOutOfOrderChallenges is bool allowOutOfOrderChallenges)
+            graph.AllowOutOfOrderChallenges = allowOutOfOrderChallenges;
         graph.Revision++;
 
         try
@@ -239,6 +241,7 @@ public sealed class CompetitionProgressionStore(
         graph.CompetitionId,
         graph.Enabled,
         graph.ShowPlayerMap,
+        graph.AllowOutOfOrderChallenges,
         graph.ConcurrencyStamp,
         graph.Revision,
         graph.Nodes.Select(node => node switch

@@ -43,7 +43,7 @@ public sealed class ProgressionChallengeAccess(
                 .Select(fact => fact.CompetitionChallengeId!.Value)
                 .Distinct().ToArrayAsync(ct)).ToHashSet();
         var evaluation = ProgressionGraphRules.Evaluate(
-            graph.ToDomainNodes(), graph.ToDomainEdges(), completed);
+            graph.ToDomainNodes(), graph.ToDomainEdges(), completed, graph.AllowOutOfOrderChallenges);
         var incoming = graph.Edges.GroupBy(edge => edge.TargetNodeId)
             .ToDictionary(group => group.Key, group => group.ToArray());
         return graph.Nodes.Where(node => node.Kind == ProgressionNodeKind.Challenge)
@@ -66,7 +66,7 @@ public sealed class ProgressionChallengeAccess(
         CancellationToken ct)
     {
         var graph = await db.CompetitionProgressions.AsNoTracking()
-            .Where(item => item.CompetitionId == competitionId && item.Enabled)
+            .Where(item => item.CompetitionId == competitionId && item.Enabled && !item.AllowOutOfOrderChallenges)
             .Select(item => new
             {
                 item.Revision,

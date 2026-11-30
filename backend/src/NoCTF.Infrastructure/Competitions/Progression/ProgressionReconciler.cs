@@ -142,7 +142,7 @@ public sealed class ProgressionReconciler(NoCtfDbContext db)
                     && changingFact.TeamId == teamId)
                 completed.Add(changingFact.CompetitionChallengeId!.Value);
             evaluation = ProgressionGraphRules.Evaluate(
-                activeGraph.Nodes, activeGraph.Edges, completed);
+                activeGraph.Nodes, activeGraph.Edges, completed, activeGraph.AllowOutOfOrderChallenges);
         }
 
         var existingNodes = inputs?.Nodes ?? await db.TeamProgressionNodeStates

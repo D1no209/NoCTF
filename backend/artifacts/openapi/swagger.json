@@ -52700,6 +52700,9 @@
           "showPlayerMap": {
             "type": "boolean"
           },
+          "allowOutOfOrderChallenges": {
+            "type": "boolean"
+          },
           "concurrencyStamp": {
             "type": "string",
             "format": "guid",
@@ -53945,6 +53948,10 @@
           },
           "showPlayerMap": {
             "type": "boolean"
+          },
+          "allowOutOfOrderChallenges": {
+            "type": "boolean",
+            "nullable": true
           },
           "nodes": {
             "type": "array",

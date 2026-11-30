@@ -8,6 +8,7 @@
   "progression.ctfOnly": "Progression is currently available for CTF competitions only.",
   "progression.enable": "Enable progression rules",
   "progression.showMap": "Show the progression map to players",
+  "progression.allowOutOfOrderChallenges": "Allow challenges in any order",
   "progression.saveWarning": "Saving takes effect immediately for every team and may lock challenges or revoke badges. Unimported challenges stay open.",
   "progression.challengeCatalog": "Competition challenges",
   "progression.challengeImportHint": "Each challenge can be imported once.",

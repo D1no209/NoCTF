@@ -5919,6 +5919,7 @@ export type NoCtfapiEndpointsAdministrationCompetitionsCompetitionProgressionCon
     competitionId?: string;
     enabled?: boolean;
     showPlayerMap?: boolean;
+    allowOutOfOrderChallenges?: boolean;
     concurrencyStamp?: string | null;
     revision?: number;
     nodes?: Array<NoCtfapiEndpointsAdministrationCompetitionsProgressionNodeContract>;
@@ -6266,6 +6267,7 @@ export type NoCtfapiEndpointsAdministrationCompetitionsSaveCompetitionProgressio
     expectedConcurrencyStamp?: string | null;
     enabled?: boolean;
     showPlayerMap?: boolean;
+    allowOutOfOrderChallenges?: boolean | null;
     nodes?: Array<NoCtfapiEndpointsAdministrationCompetitionsProgressionNodeContract>;
     edges?: Array<NoCtfapiEndpointsAdministrationCompetitionsProgressionEdgeContract>;
 };
