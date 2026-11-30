@@ -5,13 +5,17 @@ import { markRaw } from 'vue'
 
 import { Filter, Plus } from '@lucide/vue'
 import { adminChallengeBankListTemplates } from '../../../../api'
-import type { NoCtfapiEndpointsAdministrationChallengeBankChallengeTemplateSummaryResponse } from '../../../../api'
+import type {
+  NoCtfapiEndpointsAdministrationChallengeBankChallengeCapabilityProtocol as Capability,
+  NoCtfapiEndpointsAdministrationChallengeBankChallengeTemplateSummaryResponse,
+} from '../../../../api'
 import AdminDateTimeComponent from '../../../admin/AdminDateTime.vue'
 import ChallengeTemplateCreateDialogComponent from '../../../admin/ChallengeTemplateCreateDialog.vue'
 import { directionKey, directionLabel } from '../../../../utils/directions'
 import { useOffsetPagination } from '../../../../composables/useOffsetPagination'
 
 type ChallengeTemplate = NoCtfapiEndpointsAdministrationChallengeBankChallengeTemplateSummaryResponse
+const capabilityOptions = ['Break', 'Fix', 'Check', 'Control', 'Questionnaire'] as const satisfies readonly Capability[]
 
 let lastIncludeDeleted = false
 interface ChallengeLibrarySnapshot {
@@ -20,6 +24,7 @@ interface ChallengeLibrarySnapshot {
   onlyMine: boolean
   search: string
   directionFilter: string
+  capabilityFilter: Capability | 'all'
   templates: ChallengeTemplate[]
   directions: string[]
   page: number
@@ -55,13 +60,18 @@ export function useAdminChallengesIndexPage() {
   const directionFilter = ref(typeof route.query.direction === 'string'
     ? route.query.direction
     : previous?.directionFilter ?? 'all')
+  const capabilityFilter = ref<Capability | 'all'>(route.query.capability === undefined
+    ? previous?.capabilityFilter ?? 'all'
+    : capabilityOptions.find(capability => capability === route.query.capability) ?? 'all')
 
   const restored = previous
     && previous.includeDeleted === includeDeleted.value
     && previous.onlyMine === onlyMine.value
     && previous.search === search.value
-    && previous.directionFilter === directionFilter.value ? previous : null
-  const directionCatalogKey = computed(() => `${user.value?.userId ?? ''}:${includeDeleted.value}:${onlyMine.value}`)
+    && previous.directionFilter === directionFilter.value
+    && previous.capabilityFilter === capabilityFilter.value ? previous : null
+  const directionCatalogKey = computed(() =>
+    `${user.value?.userId ?? ''}:${includeDeleted.value}:${onlyMine.value}:${capabilityFilter.value}`)
   const templates = ref<ChallengeTemplate[]>([...(restored?.templates ?? [])])
   const directions = ref<string[]>([...(restored?.directions
     ?? directionCatalogs.get(directionCatalogKey.value)
@@ -83,7 +93,7 @@ export function useAdminChallengesIndexPage() {
       query: {
         includeDeleted: includeDeleted.value,
         onlyMine: onlyMine.value,
-        requiredCapabilities: [],
+        requiredCapabilities: capabilityFilter.value === 'all' ? [] : [capabilityFilter.value],
         keyword: search.value.trim() || null,
         direction: directionFilter.value === 'all' ? null : directionFilter.value,
         offset,
@@ -124,6 +134,7 @@ export function useAdminChallengesIndexPage() {
       onlyMine: onlyMine.value,
       search: search.value,
       directionFilter: directionFilter.value,
+      capabilityFilter: capabilityFilter.value,
       templates: [...templates.value],
       directions: [...directions.value],
       page: pagination.page.value,
@@ -164,6 +175,8 @@ export function useAdminChallengesIndexPage() {
     else delete query.q
     if (directionFilter.value !== 'all') query.direction = directionFilter.value
     else delete query.direction
+    if (capabilityFilter.value !== 'all') query.capability = capabilityFilter.value
+    else delete query.capability
     if (includeDeleted.value) query.deleted = '1'
     else delete query.deleted
     if (onlyMine.value) query.mine = '1'
@@ -185,7 +198,7 @@ export function useAdminChallengesIndexPage() {
     }, 250)
   }
 
-  watch([includeDeleted, onlyMine, directionFilter, search, () => user.value?.userId], reloadFromFirstPage)
+  watch([includeDeleted, onlyMine, directionFilter, capabilityFilter, search, () => user.value?.userId], reloadFromFirstPage)
 
   onMounted(() => {
     if (canOrganize.value) void load()
@@ -231,6 +244,8 @@ export function useAdminChallengesIndexPage() {
       search,
       directionFilter,
       directionOptions,
+      capabilityFilter,
+      capabilityOptions,
       loading,
       loadError,
       includeDeleted,

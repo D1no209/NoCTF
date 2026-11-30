@@ -85,6 +85,8 @@
   "administration.label.adjustmentReason": "调整理由",
   "administration.description.awdAdjustmentReason": "AWD 必填，理由将保留在工作人员审计日志中。",
   "administration.platformLogs.newLogs": "{count} 条新日志 · 查看最新",
+  "challengeLibrary.allCapabilities": "全部能力",
+  "challengeLibrary.filterCapability": "按题目能力筛选",
   "challengeLibrary.filterDirection": "按方向筛选",
   "announcements.title": "通知",
   "announcements.history": "历史通知",

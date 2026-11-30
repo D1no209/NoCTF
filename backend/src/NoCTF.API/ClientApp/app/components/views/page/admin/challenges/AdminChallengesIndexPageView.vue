@@ -3,7 +3,7 @@ import { toRefs } from 'vue'
 import type { AdminChallengesIndexPageViewState } from '~/features/routes/admin/challenges/useAdminChallengesIndexPage'
 
 const viewProps = defineProps<{ state: AdminChallengesIndexPageViewState }>()
-const { Filter, Plus, canOrganize, templates, filteredTemplates, search, directionFilter, directionOptions, loading, loadError, includeDeleted, onlyMine, createOpen, setCreateOpen, templateCreated, visibilityLabel, AdminDateTime, ChallengeTemplateCreateDialog, page, pageCount, total, pageLimit, pageLoading, loadPage, setPageSize } = toRefs(viewProps.state)
+const { Filter, Plus, canOrganize, templates, filteredTemplates, search, directionFilter, directionOptions, capabilityFilter, capabilityOptions, loading, loadError, includeDeleted, onlyMine, createOpen, setCreateOpen, templateCreated, visibilityLabel, AdminDateTime, ChallengeTemplateCreateDialog, page, pageCount, total, pageLimit, pageLoading, loadPage, setPageSize } = toRefs(viewProps.state)
 </script>
 
 <template>
@@ -44,7 +44,23 @@ const { Filter, Plus, canOrganize, templates, filteredTemplates, search, directi
         <TableHeader class="bg-muted/30">
           <TableRow>
             <TableHead class="w-[38%]">{{ $t('common.label.title') }}</TableHead>
-            <TableHead>{{ $t('administration.capability.title') }}</TableHead>
+            <TableHead>
+              <DropdownMenu>
+                <DropdownMenuTrigger as-child>
+                  <Button variant="ghost" size="sm" :class="capabilityFilter !== 'all' ? 'text-primary' : ''" :aria-label="$t('challengeLibrary.filterCapability')">
+                    {{ $t('administration.capability.title') }}<Filter data-icon="inline-end" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuRadioGroup v-model="capabilityFilter">
+                    <DropdownMenuRadioItem value="all">{{ $t('challengeLibrary.allCapabilities') }}</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem v-for="capability in capabilityOptions" :key="capability" :value="capability">
+                      {{ capability }}
+                    </DropdownMenuRadioItem>
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </TableHead>
             <TableHead>
               <DropdownMenu>
                 <DropdownMenuTrigger as-child>
@@ -73,8 +89,9 @@ const { Filter, Plus, canOrganize, templates, filteredTemplates, search, directi
             <TableCell :colspan="7">
               <Empty>
                 <EmptyHeader>
-                  <EmptyTitle>{{ $t('administration.label.questionTemplateYet') }}</EmptyTitle>
-                  <EmptyDescription>{{ $t('administration.challengesIndex.description.clickNewTemplateUpper') }}</EmptyDescription>
+                  <EmptyTitle v-if="capabilityFilter !== 'all'">{{ $t('challengeNavigator.noMatches') }}</EmptyTitle>
+                  <EmptyTitle v-else>{{ $t('administration.label.questionTemplateYet') }}</EmptyTitle>
+                  <EmptyDescription v-if="capabilityFilter === 'all'">{{ $t('administration.challengesIndex.description.clickNewTemplateUpper') }}</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             </TableCell>
