@@ -22,6 +22,7 @@
 | `/admin/competitions/:id/progression` | [操作说明](../competition/content/progression.md) |
 | `/admin/competitions/:id/runtimes` | [操作说明](../competition/operations/runtimes.md) |
 | `/admin/competitions/:id/submissions` | [操作说明](../competition/judging/submissions.md) |
+| `/admin/competitions/:id/credentials` | [账号导入与分发](../competition/participants/teams.md#批量创建账号与分发凭据) |
 | `/admin/competitions/:id/teams` | [操作说明](../competition/participants/teams.md) |
 | `/admin/competitions/:id/tracks` | [操作说明](../competition/participants/tracks.md) |
 | `/admin/competitions/:id/traffic-captures` | [操作说明](../competition/operations/traffic-captures.md) |
@@ -30,7 +31,7 @@
 | `/admin/platform/audit` | [操作说明](../platform/maintenance/audit.md) |
 | `/admin/platform/authentication` | [操作说明](../platform/security/authentication.md) |
 | `/admin/platform/email` | [操作说明](../platform/security/email.md) |
-| `/admin/platform/experiments` | [操作说明](../platform/experiments.md) |
+| `/admin/platform/video` | [操作说明](../platform/experiments.md) |
 | `/admin/platform` | [操作说明](../platform/branding.md) |
 | `/admin/platform/logs` | [操作说明](../platform/maintenance/logs.md) |
 | `/admin/platform/runtimes` | [操作说明](../platform/maintenance/runtimes.md) |
@@ -69,20 +70,15 @@ LiveSolo 的操作不放在普通积分排行榜或旧题目工作区。草稿�
 | `/competitions/:id/live-solo/recordings/:matchId` | [操作说明](../competition/modes/live-solo/recordings.md) |
 | `/competitions/:id/live-solo/writeups` | [操作说明](../player/modes/live-solo/postgame.md) |
 
-## 理论题库与活动入口
+## 独立问卷活动入口
 
 | 路由 | 手册 |
 | --- | --- |
-| `/admin/competitions/:id/theory` | [操作说明](../competition/content/theory.md) |
-| `/admin/theory/activities/:activityId` | [操作说明](../competition/activities/theory.md) |
-| `/admin/theory/activities` | [操作说明](../competition/activities/theory.md) |
-| `/admin/theory/activities/new` | [操作说明](../competition/activities/theory.md) |
-| `/admin/theory/questions/:questionId` | [操作说明](../challenge-bank/theory.md) |
-| `/admin/theory/questions` | [操作说明](../challenge-bank/theory.md) |
-| `/admin/theory/questions/new` | [操作说明](../challenge-bank/theory.md) |
-| `/competitions/:id/theory` | [操作说明](../player/theory.md) |
-| `/theory/:activityId` | [操作说明](../player/theory.md) |
-| `/theory` | [操作说明](../player/theory.md) |
+| `/admin/questionnaires/activities/:activityId` | [操作说明](../competition/activities/theory.md) |
+| `/admin/questionnaires/activities` | [操作说明](../competition/activities/theory.md) |
+| `/admin/questionnaires/activities/new` | [操作说明](../competition/activities/theory.md) |
+| `/questionnaires/:activityId` | [操作说明](../player/theory.md) |
+| `/questionnaires` | [操作说明](../player/theory.md) |
 
 ## 页面内操作补充
 

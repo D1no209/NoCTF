@@ -22,7 +22,7 @@ Owner/Manager 可执行合法开始、暂停、恢复、结束。平台管理员
 
 检查标题、时间、配置、协作者、队伍审核、题目发布和资源容量。题目发布与比赛公开是不同操作，两者都需完成。
 
-至少有一个已发布有效题目，模式与模板匹配，Flag/附件/运行定义组合完整。AWD/AWDP/KoH 还需对应 Runner、Checker、注入或 Control URL 就绪。
+至少有一个已发布有效题目，模板具备本赛制要求的能力，Flag/附件/运行定义组合完整。AWD/AWDP/KoH 还需对应 Runner、Checker、注入或 Control 镜像 就绪。
 
 ## Start Gate
 

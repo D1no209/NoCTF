@@ -2,6 +2,8 @@
 
 NoCTF 启动可自动应用数据库迁移。升级不是只换镜像：需要审核 schema、消息契约、前端和 Runtime 定义是否兼容，并保存同一恢复点。
 
+从旧版本迁移题库前，先阅读[能力配置与容器判定升级](../capability-container-upgrade.md)，核对 Control 镜像、业务记录及恢复点，再验证模板测试和实际比赛题目。
+
 ## 升级前
 
 1. 记录当前 Host digest、源码 revision、Provider/Pool、域名与配置。

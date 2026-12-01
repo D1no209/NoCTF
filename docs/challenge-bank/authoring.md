@@ -63,7 +63,7 @@ Docker 单服务共享题目 bridge，不保证不同队伍网络互相隔离，
 
 CTF 的每队 Flag 首次生成后保持不变，重置复用原值。重置仍产生新 Runtime UUID，地址需重新读取。正式验收包含两队作用域、Wrong / Correct、重置、题目时间、计分、血奖、提示和闯关。
 
-OVA 题使用预置静态答案，交付 OVA URL、SHA-256、资源与 Guest Agent 要求；平台不注入容器环境变量。CTF PatchVerification 是独立实验交互，应按实验规范启用和验收。
+OVA 题使用预置静态答案，交付 OVA URL、SHA-256、资源与 Guest Agent 要求；平台不注入容器环境变量。
 
 ## AWD
 
@@ -91,7 +91,7 @@ Fix 包根目录直接包含入口和替换文件。后台 Patch 命令逐项填
 
 所有队伍共用一个 Shared Hill。目标不注入各队 Flag 列表；各队从平台取得自己的 Control Flag，再通过题目协议占领目标。
 
-配置至少一个 Participants 公开入口及独立内部 Control URL。平台 GET 控制端点，正文直接返回完整 Flag：1–4096 UTF-8 字节，无 NUL，精确匹配。不要返回 JSON、修剪空白或追加换行。2xx 无有效匹配表示无人控制，非 2xx / 超时记录失败，不能沿用上一控制者继续得分。
+为共享 Hill 配置 Control 镜像、命令、目标服务和超时。检查容器报告 Controlled、Uncontrolled 或 Indeterminate。平台以比赛题目及有效期匹配控制标识，未知标识按无人控制处理，歧义进入故障调查。
 
 比赛及单题配置轮询秒数和每次控制分。Paused 保持资源并停止轮询，Resume 恢复，Finished 回收；延迟和暂停不补造观测。KoH 无 Flag 提交、Fix 上传和 Checker 镜像。
 

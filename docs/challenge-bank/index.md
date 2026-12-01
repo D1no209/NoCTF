@@ -6,7 +6,7 @@
 
 | 在题库配置 | 在比赛题目配置 |
 | --- | --- |
-| 模板标题、题面、模板方向、模式 | 比赛内展示名、方向目录和顺序 |
+| 模板标题、题面、模板方向、能力组合 | 比赛内展示名、方向目录和顺序 |
 | Runtime 命名服务、Checker、注入与 Patch | 发布、分数、罚分、提示与单题覆盖 |
 | 模板附件和静态 Flag | 比赛专属 Flag、提示解锁政策 |
 | 模板负责人/管理者、共享可见性 | 比赛 Owner/Manager/Judge/Observer |
@@ -15,7 +15,7 @@
 
 ## 阅读顺序
 
-1. [模板创建与编辑](./templates.md)：基本资料、模式、保存分区与共享。
+1. [模板创建与编辑](./templates.md)：基本资料、能力选择、保存与共享。
 2. [附件与静态 Flag](./attachments-flags.md)：上传、替换、删除/恢复和作用域。
 3. [Runtime 与 Checker](./runtime-checkers.md)：服务、资源、入口和各模式约束。
 4. [模板测试](./testing.md)：测试环境、注入、续期和清理。
@@ -29,6 +29,6 @@
 
 ## 理论题库与本场材料
 
-[理论题库](./theory.md)使用 `/admin/theory/questions`，维护单选、多选、判断题和版本授权，供个人活动或比赛组卷。它与上面的实践模板分开。
+在统一题库选择 Questionnaire 能力，维护单选、多选和判断题，供个人考试与练习组卷。[问卷题目](./theory.md)。
 
-LiveSolo 的 [本场题目池](../competition/modes/live-solo/question-pool.md)支持在比赛内新建材料，材料不进入全局题库。也可投放全局 LiveSolo 模板，首次实际内容编辑后脱离。CTF 转换在全局题库新建 LiveSolo 时执行，再投放到比赛。
+LiveSolo 的 [本场题目池](../competition/modes/live-solo/question-pool.md)支持在比赛内新建材料，材料不进入全局题库。也可投放具备 Break 或 Fix 与 Check 的模板，首次实际内容编辑后脱离。

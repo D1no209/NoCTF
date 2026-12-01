@@ -22,7 +22,6 @@
 | 赛道 | [赛道与准入](./participants/tracks.md) | 分组资格、内部测试、邀请码与 SSO |
 | 方向 | [方向目录](./settings/directions.md) | 题目分类、图标和排序 |
 | 题目 | [比赛题目](./content/challenges.md)、[提示与 Flag](./content/hints-flags.md) | 引用模板、发布、单题规则和敏感内容 |
-| 理论答题 | [组卷与运行](./content/theory.md)、[答卷纠错](./judging/theory.md) | CTF/AWD/AWDP 的团队共享试卷与理论成绩 |
 | 队伍管理 | [队伍审核](./participants/teams.md) | 报名、详情、赛道、调分、封禁与申诉 |
 | 大屏/控制屏、动态 | [赛事动态与大屏](./operations/events-live.md) | 展示公开进展，追溯管理事件 |
 | 提交 | [评测与重判](./judging/submissions.md) | 查询尝试、手动派发、证据和差异预览 |
@@ -53,4 +52,4 @@ LiveSolo 管理菜单提供对局、本场题目池、题组、赛程和赛制�
 
 ## 不依附比赛的理论活动
 
-需要个人练习或限时测验时，从 `/admin/theory/activities` 创建 [独立理论活动](./activities/theory.md)，参与者从 `/theory` 进入。无需为个人测验创建比赛队伍；活动组织与内容权限仍逐项检查。
+需要个人练习或限时测验时，从 `/admin/questionnaires/activities` 创建 [独立理论活动](./activities/theory.md)，参与者从 `/questionnaires` 进入。无需为个人测验创建比赛队伍；活动组织与内容权限仍逐项检查。

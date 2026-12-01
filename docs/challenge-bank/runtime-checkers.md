@@ -39,10 +39,9 @@ Docker 直接发布题目服务，随机 host port；Kubernetes 为公开入口�
 | 模式 | 分配与 Flag | Checker / 特殊要求 |
 | --- | --- | --- |
 | CTF Flag 题 | 通常 PerTeam，静态或 PerTeam Flag | 按题目需要，不把无 Checker 当作错误 |
-| CTF Patch 验证 | 单服务，不注入 Flag | 内部端口、Patch 和 Checker |
 | AWD | 每队目标、轮换 Flag | Checker 与各 Flag Store 的目标命名服务必须存在 |
 | AWDP | 单服务目标、每队 Flag | Break、独立 Fix、Patch 和 Checker |
-| KoH | 共享 Hill | Control 容器返回结构化控制状态和精确控制标识 |
+| KoH | 共享 Hill | Control 容器观察归属并报告结果 |
 
 ## 配置 Checker 与修复包
 

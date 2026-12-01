@@ -1,5 +1,9 @@
 # 手册更新说明
 
+## 2026-12-01
+
+按 `b9db4d38d` 核对[题库能力与投放](../challenge-bank/templates.md)、[独立问卷](../competition/activities/theory.md)和 [CTF 闯关顺序](../competition/content/progression.md)。容器能力的迁移及升级验收见[部署说明](../capability-container-upgrade.md)。
+
 ## 2026-10-22
 
 按平台 0.4.14（代码基线 `63cb5dda`）核对管理与选手操作，保留安装、参赛、题库、比赛管理、平台管理和运维的任务目录。

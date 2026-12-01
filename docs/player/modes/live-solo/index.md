@@ -1,6 +1,6 @@
 # LiveSolo 参赛流程
 
-LiveSolo 与 CTF、AWD、AWDP、KoH 同属平台赛制。本页面向队长、上场成员和观众：按 Match/Round 竞技，使用共同受理顺序中的第一条有效 Flag 判胜，累计胜局，不使用普通题目积分或血奖。
+LiveSolo 与 CTF、AWD、AWDP、KoH 同属平台赛制。本页面向队长、上场成员和观众：按 Match/Round 竞技，使用共同受理顺序中的首个有效完成判定（Break 或 Fix → Check） 判胜，累计胜局，不使用普通题目积分或血奖。
 
 ## 阅读顺序
 

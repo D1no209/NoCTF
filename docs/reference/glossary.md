@@ -55,10 +55,10 @@
 
 | 名称 | 含义 |
 | --- | --- |
-| Theory Question Revision | 理论题内容版本；发布活动冻结候选版本 |
-| Theory Activity | 组卷、时间、次数与计分规则的活动，可独立或关联比赛 |
-| Theory Paper | 发给个人或比赛队伍的实际试卷，共享作答与整卷交卷的单位 |
-| TheoryPaperSubmission | 关联真实试卷的正式理论成绩事实 |
+| Questionnaire | 题库模板中提供问卷题目的能力 |
+| Theory Activity | 组卷、时间、次数与计分规则的活动，用于个人考试与练习 |
+| Theory Paper | 个人活动中分配给学员的问卷 |
+| QuestionnaireAttempt | 关联个人问卷分配记录的正式作答事实 |
 | LiveSolo 本场材料 | 仅归本比赛、排除在全局题库之外的材料 |
 | 脱离模板 | 投放材料首次实际内容编辑时复制为本场材料，保留比赛实例 ID |
 | 复用风险确认 | 授权人员明确接受某次选题风险并留审计，不能绕过硬性排除 |

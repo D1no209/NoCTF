@@ -14,7 +14,7 @@ LiveSolo 是独立的 Match/Round 赛制，配置、判胜和媒体都不同于�
 | 出题人 | 平台概念 → 题库 → Runtime/Checker | 创建可复用题库模板并完成测试 |
 | 平台管理员 | 角色 → 账号 → 平台设置 → 实例与日志 | 配置身份、邮件与执行资源并维护平台 |
 | 运维人员 | 配置 → 监控 → 升级 → 备份 → 排障 | 可观测、可升级、可恢复 |
-| 理论活动组织者/参与者 | 理论题库 → 活动组卷 → 发布 → 答题 → 交卷 → 审核纠错 | 完成个人测验或比赛团队答题 |
+| 理论活动组织者/参与者 | 理论题库 → 活动组卷 → 发布 → 答题 → 交卷 → 审核纠错 | 完成个人练习或考试 |
 
 比赛管理从 [完整菜单手册](../competition/index.md)阅读，题库维护从 [题库手册](../challenge-bank/index.md)阅读，平台设置从 [平台管理手册](../platform/index.md)阅读。[覆盖索引](../reference/management-map.md)将实际管理路由逐项对应到操作说明。
 
@@ -39,4 +39,4 @@ LiveSolo 是独立的 Match/Round 赛制，配置、判胜和媒体都不同于�
 
 继续阅读 [平台概念](./concepts.md)，或直接进入 [选择安装方式](../installation/index.md)。
 
-理论内容按任务分布在 [题库](../challenge-bank/theory.md)、[个人练习与测验](../competition/activities/theory.md)、[比赛组卷](../competition/content/theory.md)、[选手作答](../player/theory.md)及 [答卷纠错](../competition/judging/theory.md)，不另设赛制。
+理论内容按任务分布在 [题库](../challenge-bank/theory.md)、[个人练习与测验](../competition/activities/theory.md)、[选手作答](../player/theory.md)及 [答卷纠错](../competition/judging/theory.md)，不另设赛制。

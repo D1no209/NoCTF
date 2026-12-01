@@ -156,7 +156,7 @@ const groups: DefaultTheme.SidebarItem[] = [
         "link": "/challenge-bank/"
       },
       {
-        "text": "模板创建与分区保存",
+        "text": "能力选择、保存与投放",
         "link": "/challenge-bank/templates"
       },
       {
@@ -176,7 +176,7 @@ const groups: DefaultTheme.SidebarItem[] = [
         "link": "/challenge-bank/permissions-placement"
       },
       {
-        "text": "理论题库与授权",
+        "text": "Questionnaire 题目",
         "link": "/challenge-bank/theory"
       }
     ]
@@ -283,10 +283,6 @@ const groups: DefaultTheme.SidebarItem[] = [
           {
             "text": "CTF 闯关与勋章",
             "link": "/competition/content/progression"
-          },
-          {
-            "text": "理论答题与组卷",
-            "link": "/competition/content/theory"
           }
         ]
       },
@@ -325,10 +321,6 @@ const groups: DefaultTheme.SidebarItem[] = [
           {
             "text": "题解审核",
             "link": "/competition/judging/writeups"
-          },
-          {
-            "text": "理论答卷与纠错",
-            "link": "/competition/judging/theory"
           }
         ]
       },
@@ -387,11 +379,15 @@ const groups: DefaultTheme.SidebarItem[] = [
         ]
       },
       {
-        "text": "独立理论活动",
+        "text": "独立考试与练习",
         "items": [
           {
             "text": "个人练习与限时测验",
             "link": "/competition/activities/theory"
+          },
+          {
+            "text": "答卷复核",
+            "link": "/competition/judging/theory"
           }
         ]
       }
@@ -453,10 +449,6 @@ const groups: DefaultTheme.SidebarItem[] = [
             "link": "/platform/security/passkeys"
           }
         ]
-      },
-      {
-        "text": "实验功能",
-        "link": "/platform/experiments"
       },
       {
         "text": "平台维护",
