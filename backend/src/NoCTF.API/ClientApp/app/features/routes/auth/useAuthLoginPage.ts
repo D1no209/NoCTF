@@ -6,7 +6,7 @@ import { bindViewState } from '../../shared/view-state'
 import { usePasskeyLogin } from '../../authentication/passkeys/usePasskeyLogin'
 import type { HumanVerificationHeaders } from '~/lib/human-verification-coordinator'
 import { useAuthThemeArtwork } from './useAuthThemeArtwork'
-import { safeInternalPath } from '~/lib/safe-redirect'
+import { authLink, safeInternalPath } from '~/lib/safe-redirect'
 import { authenticationSsoBeginLogin, authenticationSsoListProviders } from '~/api'
 import type { NoCtfapiEndpointsAuthenticationPublicSsoProviderResponse } from '~/api'
 
@@ -159,6 +159,8 @@ export function useAuthLoginPage() {
   }
 
   return {
+    registerTarget: computed(() => authLink('/auth/register', route.query.redirect)),
+    resetTarget: computed(() => authLink('/auth/password-reset', route.query.redirect)),
     authArtwork,
     passkeys,
     configuration,

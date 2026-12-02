@@ -34,7 +34,7 @@ const { authArtwork, passkeys, configuration, loginName, password, error, pendin
               <FieldLabel for="password">{{ $t('common.label.password') }}</FieldLabel>
               <PasswordInput id="password" v-model="password" autocomplete="current-password" required />
               <FieldDescription>
-                <NuxtLink to="/auth/password-reset" class="underline">{{ $t('common.label.forgotPassword') }}</NuxtLink>
+                <NuxtLink :to="viewProps.state.resetTarget" class="underline">{{ $t('common.label.forgotPassword') }}</NuxtLink>
               </FieldDescription>
             </Field>
             <Field>
@@ -91,7 +91,7 @@ const { authArtwork, passkeys, configuration, loginName, password, error, pendin
         </template>
       </CardContent>
       <CardFooter class="relative z-10 justify-center text-sm text-muted-foreground">
-        <NuxtLink to="/auth/register" class="underline">{{ $t('common.label.registerNow') }}</NuxtLink>
+        <NuxtLink :to="viewProps.state.registerTarget" class="underline">{{ $t('common.label.registerNow') }}</NuxtLink>
       </CardFooter>
     </Card>
   </div>

@@ -31,6 +31,7 @@ import { buildProgressionLayout as calculateProgressionLayout } from '../../../.
 import { directionKey } from '../../../../../utils/directions'
 import ProgressionCanvasComponent from '~/components/ui/progression/ProgressionCanvas.vue'
 import { markRaw } from 'vue'
+import { useDraftNavigation } from '../../../../../composables/useDraftNavigation'
 
 type CanvasData = { kind: 0 | 1, resourceId: string, title: string, requiresPrerequisites: boolean, imageUrl?: string }
 type GateData = { condition: 0 | 1 }
@@ -114,7 +115,24 @@ export function useAdminCompetitionsByIdProgressionPage() {
         .some(title => title?.toLocaleLowerCase().includes(keyword))))
   })
 
+  const graphDraft = computed(() => ({
+    enabled: enabled.value, showPlayerMap: showPlayerMap.value,
+    allowOutOfOrderChallenges: allowOutOfOrderChallenges.value,
+    nodes: nodes.value.map(node => ({
+      id: node.id, kind: node.data!.kind, requiresPrerequisites: node.data!.requiresPrerequisites,
+      challenge: node.data!.kind === 0 ? { competitionChallengeId: node.data!.resourceId } : null,
+      badge: node.data!.kind === 1 ? { competitionBadgeId: node.data!.resourceId } : null,
+    })),
+    edges: edges.value.map(edge => ({
+      id: edge.id, sourceNodeId: edge.source, targetNodeId: edge.target, condition: edge.data?.condition ?? 0,
+    })),
+  }))
+  const baseline = ref(JSON.stringify(graphDraft.value))
+  const { leaveOpen, setLeave, leave, confirmDiscard } = useDraftNavigation(
+    () => JSON.stringify(graphDraft.value) !== baseline.value, () => saving.value)
+
   async function load() {
+    if (!await confirmDiscard()) return
     cancelBatch()
     const currentLayout = ++layoutGeneration
     loading.value = true
@@ -174,6 +192,7 @@ export function useAdminCompetitionsByIdProgressionPage() {
     selectedNodeIds.value = new Set()
     selectedEdgeIds.value = new Set()
     error.value = null
+    baseline.value = JSON.stringify(graphDraft.value)
     await arrange(currentLayout)
     loading.value = false
   }
@@ -327,32 +346,19 @@ export function useAdminCompetitionsByIdProgressionPage() {
   async function save() {
     if (!canWrite.value || saving.value || batch.value) return
     saving.value = true
-    const { data, error: saveError } = await adminSaveCompetitionProgression({
-      path: { competitionId },
-      body: {
-        expectedConcurrencyStamp: stamp.value,
-        enabled: enabled.value, showPlayerMap: showPlayerMap.value,
-        allowOutOfOrderChallenges: allowOutOfOrderChallenges.value,
-        nodes: nodes.value.map(node => ({
-          id: node.id, kind: node.data!.kind,
-          requiresPrerequisites: node.data!.requiresPrerequisites,
-          challenge: node.data!.kind === 0 ? { competitionChallengeId: node.data!.resourceId } : null,
-          badge: node.data!.kind === 1 ? { competitionBadgeId: node.data!.resourceId } : null,
-        })),
-        edges: edges.value.map(edge => ({
-          id: edge.id, sourceNodeId: edge.source,
-          targetNodeId: edge.target, condition: edge.data?.condition ?? 0,
-        })),
-      },
-    })
-    saving.value = false
-    if (!data || saveError) {
-      error.value = parseApiError(saveError, describeMessage('progression.saveFailed')).displayMessage
-      return
-    }
-    stamp.value = data.concurrencyStamp ?? null
-    error.value = null
-    toast.success(describeMessage('progression.saved'))
+    const draft = graphDraft.value
+    try {
+      const result = await adminSaveCompetitionProgression({
+        path: { competitionId }, body: { expectedConcurrencyStamp: stamp.value, ...draft },
+      })
+      if (result.error || !result.data) throw result.error
+      baseline.value = JSON.stringify(draft)
+      stamp.value = result.data.concurrencyStamp ?? null
+      error.value = null
+      toast.success(describeMessage('progression.saved'))
+    } catch (cause) {
+      error.value = parseApiError(cause, describeMessage('progression.saveFailed')).displayMessage
+    } finally { saving.value = false }
   }
 
   function onBadgeFileChange(event: Event) {
@@ -446,6 +452,7 @@ export function useAdminCompetitionsByIdProgressionPage() {
   const ProgressionCanvas = markRaw(ProgressionCanvasComponent)
   return {
     competition, canWrite, enabled, showPlayerMap, allowOutOfOrderChallenges, nodes, edges, badges,
+    leaveOpen, setLeave, leave,
     challenges, availableChallenges, filteredChallenges, challengeSearch,
     challengeDirection, challengeDirections, loading, saving, badgeSaving, error,
     selectedNode, selectedEdge, selectedCount, newBadgeName, newBadgeDescription, newBadgeImage,

@@ -17,10 +17,20 @@ export function useAdminDetailRoute<T>(parameter: string, base: string, load: (i
   let controller: AbortController | undefined
 
   function select(id: string) {
-    return router.push({ path: `${base}/${encodeURIComponent(id)}`, query: route.query, hash: route.hash })
+    const list = { path: base, query: route.query, hash: route.hash }
+    const to = { ...list, path: `${base}/${encodeURIComponent(id)}` }
+    if (selectedId.value) {
+      const origin = router.options.history.state.detailListOrigin
+      return router.replace(typeof origin === 'string' ? { ...to, state: { detailListOrigin: origin } } : to)
+    }
+    return router.push({ ...to, state: { detailListOrigin: router.resolve(list).fullPath } })
   }
   function close(open: boolean) {
-    if (!open && selectedId.value) void router.push({ path: base, query: route.query, hash: route.hash })
+    if (open || !selectedId.value) return
+    const list = { path: base, query: route.query, hash: route.hash }
+    const history = router.options.history.state
+    if ((history.back ?? history.detailListOrigin) === router.resolve(list).fullPath) router.back()
+    else void router.replace(list)
   }
   const open = computed({ get: () => selectedId.value !== null, set: close })
 

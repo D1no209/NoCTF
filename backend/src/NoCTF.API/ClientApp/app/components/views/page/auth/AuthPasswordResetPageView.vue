@@ -46,7 +46,7 @@ const { configuration, token, email, requested, newPassword, confirmPassword, co
       </CardContent>
       <CardFooter>
         <Button as-child variant="outline" class="w-full">
-          <NuxtLink to="/auth/login">{{ $t('common.label.goLogin') }}</NuxtLink>
+          <NuxtLink :to="viewProps.state.loginTarget">{{ $t('common.label.goLogin') }}</NuxtLink>
         </Button>
       </CardFooter>
     </Card>
@@ -77,7 +77,7 @@ const { configuration, token, email, requested, newPassword, confirmPassword, co
         </UiForm>
       </CardContent>
       <CardFooter class="justify-center text-sm text-muted-foreground">
-        <NuxtLink to="/auth/login" class="underline">{{ $t('common.label.returnLogin') }}</NuxtLink>
+        <NuxtLink :to="viewProps.state.loginTarget" class="underline">{{ $t('common.label.returnLogin') }}</NuxtLink>
       </CardFooter>
     </Card>
   </div>

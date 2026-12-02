@@ -10,7 +10,9 @@ import {
 import type { NoCtfapiEndpointsAuthenticationSsoFlowStatusResponse } from '~/api'
 
 export function useAuthSsoCompletePage() {
-  const route = useRoute()
+  const router = useRouter()
+  const callbackRecord = router.currentRoute.value.matched.at(-1)
+  const onCallbackPage = computed(() => router.currentRoute.value.matched.at(-1) === callbackRecord)
   const auth = useAuth()
   const flow = ref<NoCtfapiEndpointsAuthenticationSsoFlowStatusResponse | null>(null)
   const loading = ref(true)
@@ -18,7 +20,8 @@ export function useAuthSsoCompletePage() {
   const error = ref<UiMessage | null>(null)
   const identityNotLinked = ref(false)
   const flowId = computed(() => {
-    const value = route.query.flow
+    const current = router.currentRoute.value
+    const value = onCallbackPage.value ? current.query.flow : null
     return typeof value === 'string' && /^[0-9a-f]{32}$/i.test(value)
       ? `${value.slice(0, 8)}-${value.slice(8, 12)}-${value.slice(12, 16)}-${value.slice(16, 20)}-${value.slice(20)}`
       : null
@@ -38,15 +41,18 @@ export function useAuthSsoCompletePage() {
     query: { redirect: bindingReturnPath.value },
   }))
 
-  async function load(attempt = 0): Promise<void> {
+  let controller = new AbortController()
+  async function load(attempt = 0, signal = controller.signal): Promise<void> {
+    if (signal.aborted) return
     if (!flowId.value) {
       error.value = describeMessage('sso.invalidFlow')
       loading.value = false
       return
     }
     const { data, error: requestError } = await authenticationSsoGetFlow({
-      path: { flowId: flowId.value },
+      path: { flowId: flowId.value }, signal,
     })
+    if (signal.aborted) return
     if (requestError || !data) {
       error.value = parseApiError(requestError, describeMessage('sso.flowExpired')).displayMessage
       loading.value = false
@@ -55,7 +61,7 @@ export function useAuthSsoCompletePage() {
     flow.value = data
     if ((data.state === 'Pending' || data.state === 'Processing') && attempt < 8) {
       await new Promise(resolve => setTimeout(resolve, 350))
-      return load(attempt + 1)
+      return load(attempt + 1, signal)
     }
     loading.value = false
     if (data.state === 'Failed') {
@@ -67,15 +73,19 @@ export function useAuthSsoCompletePage() {
   }
 
   async function completeLogin() {
-    if (!flowId.value || pending.value) return
+    const { signal } = controller
+    if (signal.aborted || !flowId.value || pending.value) return
     pending.value = true
     error.value = null
     try {
-      const returnPath = safeInternalPath(await auth.completeSsoLogin(flowId.value))
+      const target = await auth.completeSsoLogin(flowId.value, signal)
+      if (signal.aborted || target === null) return
+      const returnPath = safeInternalPath(target)
       if (returnPath !== '/auth/mfa') toast.success(describeMessage('sso.loginSuccessful'))
-      await navigateTo(returnPath)
+      await navigateTo(returnPath, { replace: true })
     }
     catch (requestError) {
+      if (signal.aborted) return
       const parsed = parseApiError(requestError, describeMessage('sso.loginFailed'))
       if (parsed.code === 'IdentityNotLinked') {
         identityNotLinked.value = true
@@ -86,27 +96,39 @@ export function useAuthSsoCompletePage() {
       }
     }
     finally {
-      pending.value = false
+      if (!signal.aborted) pending.value = false
     }
   }
 
   async function completeBinding() {
+    const { signal } = controller
     if (!flowId.value || pending.value) return
     pending.value = true
     error.value = null
     const { error: requestError } = await authenticationSsoCompleteBinding({
-      path: { flowId: flowId.value },
+      path: { flowId: flowId.value }, signal,
     })
+    if (signal.aborted) return
     pending.value = false
     if (requestError) {
       error.value = parseApiError(requestError, describeMessage('sso.bindingFailed')).displayMessage
       return
     }
     toast.success(describeMessage('sso.bindingSuccessful'))
-    await navigateTo('/')
+    await navigateTo(bindingReturnPath.value, { replace: true })
   }
 
-  onMounted(() => void load())
+  watch(flowId, (_id, _previous, onCleanup) => {
+    controller = new AbortController()
+    const active = controller
+    onCleanup(() => active.abort())
+    flow.value = null
+    pending.value = false
+    identityNotLinked.value = false
+    loading.value = true
+    error.value = null
+    if (onCallbackPage.value) void load()
+  }, { immediate: true, flush: 'sync' })
 
   return {
     flow,

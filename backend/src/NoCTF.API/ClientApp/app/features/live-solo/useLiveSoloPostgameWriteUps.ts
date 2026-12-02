@@ -1,6 +1,6 @@
 import { liveSoloMatchPath, liveSoloBasePath, isLiveSoloManagementPath } from './navigation'
 import { computed, inject, onMounted, onScopeDispose, ref, watch } from 'vue'
-import { onBeforeRouteLeave } from 'vue-router'
+import { useDraftNavigation } from '../../composables/useDraftNavigation'
 import { useNow } from '@vueuse/core'
 import { listLiveSoloPostgameQuestions, listLiveSoloWriteUps, getLiveSoloWriteUpContent, saveLiveSoloWriteUpDraft, saveLiveSoloWriteUpPdfDraft,
   submitLiveSoloWriteUp, reviewLiveSoloWriteUp, prepareLiveSoloWriteUpBrowserAccess } from '~/api'
@@ -33,12 +33,12 @@ export function useLiveSoloPostgameWriteUps() {
   const format=ref<Format>('Markdown'),markdown=ref(''),file=ref<File|null>(null),original=ref(''),uploadKey=ref(0)
   const settingStamp=ref<string|null>(null),settingEnabled=ref(false)
   const official=computed(()=>mode.value==='Official'),editor=computed(()=>mode.value==='Mine'||official.value)
-  const now=useNow({interval:1000}),leaveOpen=ref(false),reviewOpen=ref(false),reviewAction=ref<Action>('Publish'),reason=ref('')
+  const now=useNow({interval:1000}),reviewOpen=ref(false),reviewAction=ref<Action>('Publish'),reason=ref('')
   const reviewTarget=ref<ReturnType<typeof postgameReviewTarget>>(null)
   const reviewCaption=computed(()=>reviewTarget.value?message('liveSolo.postgame.reviewTarget',{
     title:reviewTarget.value.title,author:reviewTarget.value.source==='Official'?message('liveSolo.postgame.official'):reviewTarget.value.authorName,
     version:reviewTarget.value.versionNumber}):null)
-  let disposed=false,request=0,bodyRequest=0,allowLeave=false,leaveTo:string|null=null,initialized=false
+  let disposed=false,request=0,bodyRequest=0,initialized=false
   const previewLease=new PostgamePreviewLease({
     changed:url=>{pdf.value=url},
     failed:cause=>{if(!disposed)error.value=parseApiError(cause,message('challengeWriteUp.loadFailed')).displayMessage},
@@ -53,13 +53,19 @@ export function useLiveSoloPostgameWriteUps() {
   const items=computed(()=>(listing.value?.items??[]).filter(row=>mode.value==='Public'?!!row.publishedVersionId:true).filter(row=>row.id)
     .map(row=>({value:row.id!,label:row.source==='Official'?row.challengeTitle??'—':row.authorName??'—',row})))
   const dirty=computed(()=>editor.value&&!loading.value&&original.value!==''&&(file.value!=null||JSON.stringify([format.value,markdown.value])!==original.value))
+  const { leaveOpen, setLeave, leave } = useDraftNavigation(() => dirty.value, () => busy.value)
   const canSave=computed(()=>listingAuthorized.value&&editor.value&&!loading.value&&listing.value?.access?.settings?.enabled===true&&(official.value?listing.value.access.canManage===true:
     listing.value.access.canSubmit===true&&!!listing.value.access.settings.deadlineAt&&Date.parse(listing.value.access.settings.deadlineAt)>=now.value.getTime()))
   const canSubmit=computed(()=>canSave.value&&!!root.value?.draft&&!dirty.value&&!busy.value)
   const reviewable=computed(()=>listingAuthorized.value&&!!root.value&&!!version.value&&(listing.value?.access?.canJudge||listing.value?.access?.canManage))
   const stateKey=computed(()=>writeUpStatusKey(root.value))
   function path() { const q=currentQuestion.value!;return {competitionId:competitionId.value,matchId:matchId.value,roundId:q.roundId!,questionId:q.id!} }
-  async function selectQuestion(id:string) {const q=questions.value.find(row=>row.id===id);if(q?.roundId)await router.push({path:`${liveSoloBasePath(competitionId.value, route.path)}/postgame/${matchId.value}/${q.roundId}/${id}`,query:{...route.query}})}
+  async function selectQuestion(id: string, replace = false) {
+    const question = questions.value.find(row => row.id === id)
+    if (!question?.roundId) return
+    const to = { path: `${liveSoloBasePath(competitionId.value, route.path)}/postgame/${matchId.value}/${question.roundId}/${id}`, query: route.query }
+    await (replace ? router.replace(to) : router.push(to))
+  }
   async function read() {
     const sequence=++bodyRequest;content.value=null;previewLease.close()
     const v=version.value;if(!v?.id||!currentQuestion.value)return
@@ -90,7 +96,7 @@ export function useLiveSoloPostgameWriteUps() {
       if(disposed||sequence!==request||identity!==listingIdentity.value)return
       if(result.error||!result.data)throw parseApiError(result.error,message('liveSolo.postgame.loadFailed'))
       questions.value=result.data.items??[]
-      if(!questionId.value&&questionOptions.value[0]) {allowLeave=true;await selectQuestion(questionOptions.value[0].value);return}
+      if(!questionId.value&&questionOptions.value[0]) {await selectQuestion(questionOptions.value[0].value, true);return}
       if(!currentQuestion.value) {listing.value=null;return}
       const listed=await listLiveSoloWriteUps({path:path(),query:{staff:official.value||mode.value==='Review'}})
       if(disposed||sequence!==request||identity!==listingIdentity.value)return
@@ -144,18 +150,14 @@ export function useLiveSoloPostgameWriteUps() {
     const result=await adminUpdateChallengeWriteUpSettings({path:{competitionId:competitionId.value},body:{expectedStamp:settingStamp.value,enabled:true}})
     if(result.error||!result.data)throw parseApiError(result.error,message('challengeWriteUp.saveFailed'));error.value=null
   }catch(cause){error.value=parseApiError(cause,message('challengeWriteUp.saveFailed')).displayMessage}finally{busy.value=false;const problem=error.value;await load();if(problem)error.value=problem}}
-  function setLeave(value:boolean){if(!busy.value)leaveOpen.value=value}
-  async function leave(){if(!busy.value&&leaveTo){allowLeave=true;leaveOpen.value=false;await router.push(leaveTo)}}
   async function back(){await router.push(fromWriteUps.value?{path:`${liveSoloBasePath(competitionId.value,route.path)}/writeups`,query:{match:matchId.value}}:liveSoloMatchPath(competitionId.value, matchId.value, route.path))}
-  function beforeUnload(event:BeforeUnloadEvent){if(dirty.value){event.preventDefault();event.returnValue=''}}
-  onBeforeRouteLeave(to=>{if(allowLeave)return true;if(busy.value)return false;if(!dirty.value)return true;leaveTo=to.fullPath;leaveOpen.value=true;return false})
-  onMounted(()=>{void load();window.addEventListener('beforeunload',beforeUnload)})
+  onMounted(()=>void load())
   watch(()=>user.value?.userId,()=>{
     request++;bodyRequest++;previewLease.close();content.value=null;listing.value=null;questions.value=[];selected.value=null
     markdown.value='';file.value=null;original.value='';reviewOpen.value=false;reviewTarget.value=null;reason.value=''
     settingStamp.value=null;settingEnabled.value=false;initialized=false;mode.value='Public';loading.value=false
   },{flush:'sync'})
-  onScopeDispose(()=>{disposed=true;request++;bodyRequest++;previewLease.close();window.removeEventListener('beforeunload',beforeUnload)})
+  onScopeDispose(()=>{disposed=true;request++;bodyRequest++;previewLease.close()})
   return {backLabel,questionOptions,questionId,selectQuestion,mode,tab,staff,manager,loading,busy,error,listing,items,selected,select,root,version,stateKey,content,pdf,
     editor,official,format,chooseFormat,markdown,chooseFile,uploadKey,dirty,canSave,canSubmit,save,submit,reviewable,reviewOpen,setReview,reviewAction,reviewCaption,reason,openReview,review,
     download,reload,back,leaveOpen,setLeave,leave,settingEnabled,enable}

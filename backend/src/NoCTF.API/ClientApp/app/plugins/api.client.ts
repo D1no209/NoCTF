@@ -1,5 +1,6 @@
 import { client } from '../api/client.gen'
 import { currentLocale } from '../utils/i18n'
+import { authLink } from '../lib/safe-redirect'
 import { requiresInteractiveAuthentication, shouldRefreshSession } from '../lib/auth-refresh'
 import {
   getAccessToken,
@@ -19,6 +20,7 @@ import { prepareCommandRequest, observeCommandResponse } from '../utils/command-
  */
 export default defineNuxtPlugin(() => {
   const auth = useAuth()
+  const router = useRouter()
   client.interceptors.request.use(async (request, options) => {
     request.headers.set('Accept-Language', currentLocale())
     const token = getAccessToken()
@@ -32,8 +34,11 @@ export default defineNuxtPlugin(() => {
   client.interceptors.response.use(async (response, request, options) => {
     const problem = (response.status === 401 || response.status === 403) ? await response.clone().json().catch(() => null) as { code?: unknown } | null : null
     if ((response.status === 401 || response.status === 403) && requiresInteractiveAuthentication(problem?.code) && !request.url.includes('/auth/mfa/')) {
+      if (request.signal.aborted) return response
+      const route = router.currentRoute.value
+      const target = authLink('/auth/login', route.path.startsWith('/auth/') ? route.query.redirect : route.fullPath)
       auth.invalidate()
-      await navigateTo('/auth/login')
+      await router.replace(target)
       return response
     }
     if (!shouldRefreshSession(response.status, request.headers, request.url, problem?.code)) {

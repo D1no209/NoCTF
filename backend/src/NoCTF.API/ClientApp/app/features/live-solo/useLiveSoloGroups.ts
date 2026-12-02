@@ -1,6 +1,7 @@
 import { liveSoloBasePath } from './navigation'
 import { computed, inject, onMounted, onScopeDispose, ref } from 'vue'
-import { onBeforeRouteLeave } from 'vue-router'
+import type { RouteLocationRaw } from 'vue-router'
+import { useDraftNavigation } from '../../composables/useDraftNavigation'
 import { listLiveSoloQuestionPool, getLiveSoloConfiguration,
   listLiveSoloQuestionGroups, saveLiveSoloQuestionGroup } from '~/api'
 import type { NoCtfapiEndpointsLiveSoloLiveSoloPoolQuestionResponse as Challenge, NoCtfapiEndpointsLiveSoloLiveSoloQuestionGroupResponse as Group } from '~/api'
@@ -22,9 +23,17 @@ export function useLiveSoloGroups() {
   const validationShown = ref(false)
   const { user } = useAuth()
   const handoffKey = computed(() => `${user.value?.userId}:${competitionId.value}:${groupId.value ?? 'new'}`)
-  const leaveOpen = ref(false)
-  let disposed = false, request = 0, allowLeave = false, leaveTo: string | null = null, reloadPending = false, newPending = false
+  let disposed = false, request = 0
+  let allowedDestination: string | null = null
   const dirty = computed(() => original.value !== '' && JSON.stringify(draft.value) !== original.value)
+  const { leaveOpen, setLeave, leave, confirmDiscard } = useDraftNavigation(
+    () => dirty.value, () => busy.value, path => path === allowedDestination)
+
+  async function navigateWithSavedDraft(to: RouteLocationRaw, replace = false) {
+    allowedDestination = router.resolve(to).fullPath
+    try { await (replace ? router.replace(to) : router.push(to)) }
+    finally { allowedDestination = null }
+  }
   const options = computed(() => groups.value.filter(row => row.id).map(row => ({ value: row.id!, label: row.name ?? '—', row })))
   const questionOptions = computed(() => challenges.value.filter(row => row.id && !draft.value.questions.some(item => item.competitionChallengeId === row.id))
     .map(row => ({ value: row.id!, label: row.title ?? '—' })))
@@ -63,7 +72,7 @@ export function useLiveSoloGroups() {
   async function select(id: string) { await router.push(`${liveSoloBasePath(competitionId.value, route.path)}/groups/${id}`) }
   async function create() {
     if (groupId.value) { await router.push(`${liveSoloBasePath(competitionId.value, route.path)}/groups`); return }
-    if (dirty.value) { newPending = true; reloadPending = false; leaveOpen.value = true; return }
+    if (!await confirmDiscard()) return
     draft.value = groupDraft(); original.value = JSON.stringify(draft.value); validationShown.value = false
   }
   function add() { if (selectedQuestion.value && writable.value && !busy.value && questionOptions.value.some(row => row.value === selectedQuestion.value)) { draft.value.questions.push({ competitionChallengeId: selectedQuestion.value, openOffsetSeconds: null }); selectedQuestion.value = null } }
@@ -88,7 +97,8 @@ export function useLiveSoloGroups() {
       if (disposed) return
       draft.value = groupDraft(result.data); original.value = JSON.stringify(draft.value); saved.value = true; error.value = null; validationShown.value = false
       groups.value = [...groups.value.filter(row => row.id !== result.data!.id), result.data]
-      if (result.data.id !== groupId.value && result.data.id) { allowLeave = true; await router.replace(`${liveSoloBasePath(competitionId.value, route.path)}/groups/${result.data.id}`) }
+      if (result.data.id !== groupId.value && result.data.id)
+        await navigateWithSavedDraft(`${liveSoloBasePath(competitionId.value, route.path)}/groups/${result.data.id}`, true)
     }
     catch (cause) { if (!disposed) error.value = parseLiveSoloError(cause,message('liveSolo.error.operation')).displayMessage }
     finally { busy.value = false }
@@ -96,23 +106,16 @@ export function useLiveSoloGroups() {
   async function pool() {
     if (busy.value) return
     keepGroupDraft(handoffKey.value, draft.value, original.value)
-    allowLeave = true
-    await router.push({ path: `${liveSoloBasePath(competitionId.value, route.path)}/question-pool`, query: { group: groupId.value ?? 'new' } })
+    await navigateWithSavedDraft({ path: `${liveSoloBasePath(competitionId.value, route.path)}/question-pool`, query: { group: groupId.value ?? 'new' } })
   }
-  function setLeave(value: boolean) { if (!busy.value) { leaveOpen.value = value; if (!value) { reloadPending = false; newPending = false } } }
-  async function reload() { if (busy.value) return; if (dirty.value) { reloadPending = true; newPending = false; leaveOpen.value = true } else await load() }
-  async function leave() {
-    if (busy.value) return
-    leaveOpen.value = false
-    if (newPending) { newPending = false; draft.value = groupDraft(); original.value = JSON.stringify(draft.value); validationShown.value = false; return }
-    if (reloadPending) { reloadPending = false; draft.value = groupDraft(); original.value = ''; validationShown.value = false; await load(); return }
-    if (leaveTo) { allowLeave = true; await router.push(leaveTo) }
+  async function reload() {
+    if (!await confirmDiscard()) return
+    if (dirty.value) { draft.value = groupDraft(); original.value = ''; validationShown.value = false }
+    await load()
   }
   async function back() { await router.push(`${liveSoloBasePath(competitionId.value, route.path)}/groups`) }
-  function beforeUnload(event: BeforeUnloadEvent) { if (dirty.value) { event.preventDefault(); event.returnValue = '' } }
-  onBeforeRouteLeave(to => { if (allowLeave) return true; if (busy.value) return false; if (!dirty.value) return true; reloadPending = false; newPending = false; leaveTo = to.fullPath; leaveOpen.value = true; return false })
-  onMounted(() => { const restored = takeGroupDraft(handoffKey.value); if (restored) { draft.value = restored.draft; original.value = restored.original } void load(); window.addEventListener('beforeunload',beforeUnload) })
-  onScopeDispose(() => { disposed = true; request++; window.removeEventListener('beforeunload',beforeUnload) })
+  onMounted(() => { const restored = takeGroupDraft(handoffKey.value); if (restored) { draft.value = restored.draft; original.value = restored.original } void load() })
+  onScopeDispose(() => { disposed = true; request++ })
   return { options, groupId, draft, loading, busy, error: displayedError, saved, dirty, writable, questionOptions, questions, selectedQuestion, interval, limit, reload,
     nameError, limitError, selectionError,
     select, create, add, remove, move, offset, setLimit, reserve, save, back, leaveOpen, setLeave, leave,

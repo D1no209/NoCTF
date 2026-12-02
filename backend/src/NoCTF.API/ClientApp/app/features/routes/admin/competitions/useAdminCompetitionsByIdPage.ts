@@ -1,3 +1,4 @@
+import { authLink } from '../../../../lib/safe-redirect'
 import { message as describeMessage } from '../../../../utils/i18n'
 import type { UiMessage } from '../../../../utils/i18n'
 import { adminWorkspacePath, competitionChallengeManagementPath } from '~/features/admin/admin-navigation'
@@ -72,7 +73,7 @@ export function useAdminCompetitionsByIdPage() {
       error.value = result.error ? parseApiError(result.error, describeMessage('common.error.loadingCompetitionFailed')).displayMessage : null
       await resolveRole()
       if ([401, 403, 404].includes(result.response?.status ?? 0)) {
-        await navigateTo(result.response?.status === 401 ? '/auth/login' : `/competitions/${competitionId}`)
+        await navigateTo(result.response?.status === 401 ? authLink('/auth/login', route.fullPath) : `/competitions/${competitionId}`, { replace: true })
       }
     } catch (cause) {
       error.value = parseApiError(cause, describeMessage('common.error.loadingCompetitionFailed')).displayMessage
@@ -231,7 +232,10 @@ export function useAdminCompetitionsByIdPage() {
       onReconnected: () => void refresh(),
     })
   })
-  watch(() => user.value?.userId, () => { resource.clear(); void navigateTo('/competitions') }, { flush: 'sync' })
+  watch(() => user.value?.userId, id => {
+    resource.clear()
+    void navigateTo(id ? '/competitions' : authLink('/auth/login', route.fullPath), { replace: true })
+  }, { flush: 'sync' })
   onUnmounted(() => { unsubscribe?.(); resource.clear() })
 
   const CompetitionStatusBadge = markRaw(CompetitionStatusBadgeComponent)

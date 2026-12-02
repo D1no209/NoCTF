@@ -1,5 +1,7 @@
 import { message as describeMessage } from '../../../utils/i18n'
 import type { UiMessage } from '../../../utils/i18n'
+import { authLink } from '../../../lib/safe-redirect'
+import { rememberPasswordResetReturn, takePasswordResetReturn } from '../../../lib/password-reset-return'
 
 
 import { authenticationCompletePasswordReset, authenticationRequestPasswordReset } from '../../../api'
@@ -7,6 +9,8 @@ import { authenticationCompletePasswordReset, authenticationRequestPasswordReset
 /** Owns state, effects and commands for AuthPasswordResetPage. */
 export function useAuthPasswordResetPage() {
   const route = useRoute()
+  const recoveredReturn = ref('/')
+  const loginTarget = computed(() => authLink('/auth/login', route.query.redirect ?? recoveredReturn.value))
 
   const { configuration } = usePlatform()
 
@@ -32,6 +36,7 @@ export function useAuthPasswordResetPage() {
     try {
       const { error: apiError } = await authenticationRequestPasswordReset({ body: { email: email.value } })
       if (apiError) throw parseApiError(apiError)
+      rememberPasswordResetReturn(route.query.redirect)
       requested.value = true
     }
     catch (e) {
@@ -54,6 +59,7 @@ export function useAuthPasswordResetPage() {
         body: { token: token.value!, newPassword: newPassword.value },
       })
       if (apiError) throw parseApiError(apiError)
+      recoveredReturn.value = takePasswordResetReturn()
       completed.value = true
     }
     catch (e) {
@@ -65,6 +71,7 @@ export function useAuthPasswordResetPage() {
   }
 
   return {
+      loginTarget,
       configuration,
       token,
       email,

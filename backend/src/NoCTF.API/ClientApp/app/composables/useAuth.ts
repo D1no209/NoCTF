@@ -7,6 +7,8 @@ import {
 } from '../api'
 import type { NoCtfapiEndpointsAuthenticationAuthenticationResponse, NoCtfapiEndpointsAuthenticationCurrentUserResponse } from '../api'
 import { safeInternalPath } from '../lib/safe-redirect'
+import { createClient } from '../api/client'
+import { languageHeaders } from '../utils/i18n'
 import {
   beginImpersonationAccessToken,
   clearImpersonationAccessToken,
@@ -90,7 +92,7 @@ export function useAuth() {
     if (data.state !== 'Authenticated') {
       invalidate()
       const redirect = useRoute().query.redirect
-    await navigateTo({ path: '/auth/mfa', query: redirect ? { redirect } : {} })
+      await navigateTo({ path: '/auth/mfa', query: redirect ? { redirect } : {} })
       return false
     }
     setAccessToken(data.accessToken)
@@ -119,15 +121,26 @@ export function useAuth() {
     await navigateTo('/auth/login')
   }
 
-  async function completeSsoLogin(flowId: string): Promise<string> {
+  async function completeSsoLogin(flowId: string, signal: AbortSignal): Promise<string | null> {
     const { data, error } = await authenticationSsoCompleteLogin({
-      path: { flowId },
+      path: { flowId }, signal,
     })
+    if (signal.aborted) return null
     if (error || !data)
       throw parseApiError(error)
-    if (!await acceptAuthentication(data)) return '/auth/mfa'
-    // 回跳路径来自服务端回传,必须按站内路径校验后再导航。
-    return data.state === 'Authenticated' ? safeInternalPath(data.returnPath) : '/auth/mfa'
+    if (data.state !== 'Authenticated') {
+      invalidate()
+      return '/auth/mfa'
+    }
+    const profile = await getMeEndpoint({
+      client: createClient({ credentials: 'same-origin', headers: languageHeaders() }),
+      headers: { Authorization: `Bearer ${data.accessToken}` }, signal,
+    })
+    if (signal.aborted) return null
+    if (profile.error || !profile.data) throw parseApiError(profile.error)
+    setAccessToken(data.accessToken)
+    user.value = profile.data
+    return safeInternalPath(data.returnPath)
   }
 
   async function startImpersonation(input: {

@@ -5,6 +5,7 @@ import type { AdminCompetitionsByIdProgressionPageViewState } from '~/features/r
 const props = defineProps<{ state: AdminCompetitionsByIdProgressionPageViewState }>()
 const {
   competition, canWrite, enabled, showPlayerMap, allowOutOfOrderChallenges, nodes, edges, badges,
+  leaveOpen, setLeave, leave,
   availableChallenges, filteredChallenges, challengeSearch, challengeDirection,
   challengeDirections, loading, saving, badgeSaving, error,
   selectedNode, selectedEdge, selectedCount, newBadgeName, newBadgeDescription, newBadgeImage,
@@ -193,5 +194,14 @@ const {
         </aside>
       </div>
     </template>
+    <AlertDialog :open="leaveOpen" @update:open="setLeave">
+      <AlertDialogContent :aria-describedby="undefined">
+        <AlertDialogHeader><AlertDialogTitle>{{ $t('common.confirmation.unsavedChanges') }}</AlertDialogTitle></AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{{ $t('navigation.stay') }}</AlertDialogCancel>
+          <Button variant="destructive" @click="leave">{{ $t('navigation.leave') }}</Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </section>
 </template>

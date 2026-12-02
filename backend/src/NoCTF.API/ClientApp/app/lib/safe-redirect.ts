@@ -11,3 +11,8 @@ export function safeInternalPath(value: unknown, fallback = '/'): string {
     ? value
     : fallback
 }
+
+export function authLink(path: '/auth/login' | '/auth/register' | '/auth/password-reset', destination: unknown) {
+  const redirect = safeInternalPath(destination, '')
+  return redirect && redirect !== '/' ? { path, query: { redirect } } : { path }
+}

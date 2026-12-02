@@ -13,7 +13,10 @@ const base = '/admin/platform/users'
 const drain = async () => { await nextTick(); await new Promise(resolve => setTimeout(resolve, 0)) }
 
 async function harness(initial: string, load: (id: string, signal: AbortSignal) => Promise<{ id: string }>) {
-  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: `${base}/:userId?`, component: {} }] })
+  const router = createRouter({ history: createMemoryHistory(), routes: [
+    { path: '/overview', component: {} }, { path: `${base}/:userId?`, component: {} },
+  ] })
+  await router.push('/overview')
   await router.push(initial)
   const route = reactive({ params: router.currentRoute.value.params, query: router.currentRoute.value.query, hash: router.currentRoute.value.hash })
   const scope = effectScope()
@@ -29,7 +32,7 @@ async function harness(initial: string, load: (id: string, signal: AbortSignal) 
 }
 
 describe('admin detail path selection', () => {
-  test('direct navigation loads independently, closing preserves query filters and history reopens', async () => {
+  test('closing a direct detail link replaces it with the filtered list', async () => {
     const loaded: string[] = []
     const app = await harness(`${base}/${second}?filter=Bot`, async id => { loaded.push(id); return { id } })
     await drain()
@@ -42,7 +45,20 @@ describe('admin detail path selection', () => {
     expect(app.state.data.value).toBeNull()
     app.router.back()
     await drain()
-    expect(app.state.data.value.id).toBe(second)
+    expect(app.router.currentRoute.value.path).toBe('/overview')
+    app.stop()
+  })
+
+  test('closing a sheet opened from the list returns to its existing history entry', async () => {
+    const app = await harness(base + '?filter=Bot', async id => ({ id }))
+    await app.state.select(first)
+    await app.state.select(second)
+    app.state.close(false)
+    await drain()
+    expect(app.router.currentRoute.value.fullPath).toBe(base + '?filter=Bot')
+    app.router.back()
+    await drain()
+    expect(app.router.currentRoute.value.path).toBe('/overview')
     app.stop()
   })
 
