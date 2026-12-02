@@ -24,10 +24,7 @@ const { ChartSpline, Flag, ShieldCheck, Target, Trophy, scoreboardRankingStateLa
         <section v-if="mode === 'Ctf'" class="rounded-xl border bg-muted/20 p-4" aria-labelledby="scoreboard-team-trend-title">
           <div class="mb-2 flex items-start gap-2">
             <ChartSpline class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-            <div>
-              <h3 id="scoreboard-team-trend-title" class="text-sm font-semibold">{{ $t('leaderboard.label.teamScoreTrend') }}</h3>
-              <p class="text-xs text-muted-foreground">{{ $t('leaderboard.scoreboardTeam.description.viewCumulativeScoreChanges') }}</p>
-            </div>
+            <h3 id="scoreboard-team-trend-title" class="text-sm font-semibold">{{ $t('leaderboard.label.teamScoreTrend') }}</h3>
           </div>
           <Skeleton v-if="trendLoading && !trendSeries?.length" class="h-[280px] w-full" />
           <Alert v-else-if="trendError" variant="destructive">

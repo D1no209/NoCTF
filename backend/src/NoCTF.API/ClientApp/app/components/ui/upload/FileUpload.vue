@@ -36,10 +36,9 @@ defineExpose({ click: choose })
 </script>
 
 <template>
-  <div data-slot="file-upload" v-bind="$attrs" :data-dragging="dragging || undefined" :data-disabled="disabled || undefined" @dragover.prevent="dragging = !disabled" @dragleave="dragging = false" @drop.prevent="drop">
+  <div data-slot="file-upload" v-bind="$attrs" :data-dragging="(dragging && !blocked) || undefined" :data-disabled="blocked || undefined" @dragover.prevent="dragging = !blocked" @dragleave="dragging = false" @drop.prevent="drop">
     <input ref="input" type="file" class="hidden" tabindex="-1" aria-hidden="true" :accept="accept" :multiple="multiple" :disabled="blocked" :required="required" :aria-label="$t('upload.choose')" @change="changed">
     <Button :id="id" type="button" variant="outline" :disabled="blocked" :aria-describedby="descriptionId" @click="choose"><Upload data-icon="inline-start" />{{ label ?? $t('upload.choose') }}</Button>
-    <p class="text-sm text-muted-foreground">{{ $t('upload.drop') }}</p>
     <ul v-if="files.length" class="flex flex-col gap-2">
       <li v-for="(file, index) in files" :key="`${file.name}-${index}`" class="flex items-center gap-2 border-t pt-2">
         <span class="min-w-0 flex-1 break-all text-sm">{{ file.name }} <span class="text-muted-foreground">{{ $t('upload.size', { size: Math.ceil(file.size / 1024) }) }}</span></span>

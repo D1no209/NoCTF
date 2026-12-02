@@ -93,7 +93,6 @@ const { Clock3, Expand, Minimize, Radio, RefreshCw, ShieldCheck, Trophy, Users, 
         <div v-else-if="board.snapshot.value?.dataScope === 'Hidden'" class="live-overlay">
           <ShieldCheck class="live-overlay-icon size-9" />
           <p class="text-xl font-semibold">{{ t('common.competitionsBy.description.rankingsPublicYet') }}</p>
-          <p class="text-sm text-slate-400">{{ t('common.competitionsBy.description.organizerCurrentlyHidesRanking') }}</p>
         </div>
 
         <div class="live-arena-heading" aria-hidden="true">
@@ -126,11 +125,7 @@ const { Clock3, Expand, Minimize, Radio, RefreshCw, ShieldCheck, Trophy, Users, 
               />
             </div>
             <div class="live-celebration-card">
-              <div class="live-celebration-eyebrow">
-                <span>{{ bloodLabel(featuredSolve.bloodRank) }}</span>
-                <i />
-                <span>{{ t('competitions.label.solveConfirmed') }}</span>
-              </div>
+              <span class="live-celebration-rank">{{ bloodLabel(featuredSolve.bloodRank) }}</span>
               <strong>{{ featuredSolve.teamName }}</strong>
               <p>{{ t('competitions.label.solved.livePageView') }} <b>{{ featuredSolve.challengeTitle }}</b></p>
               <div class="live-celebration-score">
@@ -416,8 +411,7 @@ const { Clock3, Expand, Minimize, Radio, RefreshCw, ShieldCheck, Trophy, Users, 
 .live-celebration-card::before, .live-celebration-card::after { content: ''; position: absolute; top: .55rem; bottom: .55rem; width: 1px; background: var(--live-green); opacity: .8; }
 .live-celebration-card::before { left: .65rem; }
 .live-celebration-card::after { right: .65rem; }
-.live-celebration-eyebrow { display: flex; align-items: center; gap: .6rem; font-size: .62rem; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: var(--live-green); }
-.live-celebration-eyebrow i { width: 2.4rem; height: 1px; background: currentColor; }
+.live-celebration-rank { font-size: .72rem; font-weight: 800; color: var(--live-green); }
 .live-celebration-card strong { margin-top: .35rem; max-width: 22ch; font-size: clamp(1.8rem, 3.6vw, 3.4rem); line-height: 1; color: oklch(0.97 0.012 292); }
 .live-celebration-card p { margin-top: .5rem; font-size: .78rem; color: oklch(0.74 0.04 292); }
 .live-celebration-card p b { color: oklch(0.92 0.08 149); }

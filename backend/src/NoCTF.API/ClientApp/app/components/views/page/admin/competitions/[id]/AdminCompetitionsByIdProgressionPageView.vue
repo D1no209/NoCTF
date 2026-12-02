@@ -24,10 +24,7 @@ const {
 <template>
   <section class="flex flex-col gap-5">
     <header class="flex flex-wrap items-start justify-between gap-4 border-b pb-4">
-      <div>
-        <h2 class="text-xl font-semibold">{{ $t('progression.title') }}</h2>
-        <p class="mt-1 text-sm text-muted-foreground">{{ $t('progression.description') }}</p>
-      </div>
+      <h2 class="text-xl font-semibold">{{ $t('progression.title') }}</h2>
       <div class="flex flex-wrap gap-2">
         <Button type="button" variant="secondary" :disabled="loading || batch || !nodes.length" @click="autoArrange">
           {{ $t('progression.autoArrange') }}
@@ -40,26 +37,33 @@ const {
     <Alert v-if="competition?.mode !== 'Ctf'"><AlertDescription>{{ $t('progression.ctfOnly') }}</AlertDescription></Alert>
     <Alert v-if="error" variant="destructive">
       <AlertDescription class="flex items-center justify-between gap-3">
-        <span>{{ error }}</span><Button size="sm" variant="outline" @click="load">{{ $t('common.label.retry') }}</Button>
+        <span>{{ $message(error) }}</span><Button size="sm" variant="outline" @click="load">{{ $t('common.label.retry') }}</Button>
       </AlertDescription>
     </Alert>
     <div v-if="loading" class="h-80 animate-pulse rounded-lg border bg-muted/30" />
     <template v-else-if="competition?.mode === 'Ctf'">
-      <div class="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2">
-        <Field orientation="horizontal"><Switch id="progression-enabled" v-model="enabled" :disabled="!canWrite" /><FieldLabel for="progression-enabled">{{ $t('progression.enable') }}</FieldLabel></Field>
-        <Field orientation="horizontal"><Switch id="progression-show-map" v-model="showPlayerMap" :disabled="!canWrite" /><FieldLabel for="progression-show-map">{{ $t('progression.showMap') }}</FieldLabel></Field>
-        <Field orientation="horizontal">
-          <Switch id="progression-allow-out-of-order-challenges" v-model="allowOutOfOrderChallenges" :disabled="!canWrite || !enabled" />
-          <FieldLabel for="progression-allow-out-of-order-challenges">{{ $t('progression.allowOutOfOrderChallenges') }}</FieldLabel>
-        </Field>
-        <p class="text-xs text-muted-foreground sm:col-span-2">{{ $t('progression.saveWarning') }}</p>
-      </div>
+      <FieldGroup class="gap-3 rounded-lg border bg-card p-4">
+        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <Field orientation="horizontal">
+            <Switch id="progression-enabled" v-model="enabled" :disabled="!canWrite" />
+            <FieldLabel for="progression-enabled">{{ $t('progression.enable') }}</FieldLabel>
+          </Field>
+          <Field orientation="horizontal">
+            <Switch id="progression-allow-out-of-order-challenges" v-model="allowOutOfOrderChallenges" :disabled="!canWrite || !enabled" />
+            <FieldLabel for="progression-allow-out-of-order-challenges">{{ $t('progression.allowOutOfOrderChallenges') }}</FieldLabel>
+          </Field>
+          <Field orientation="horizontal">
+            <Switch id="progression-show-map" v-model="showPlayerMap" :disabled="!canWrite" />
+            <FieldLabel for="progression-show-map">{{ $t('progression.showMap') }}</FieldLabel>
+          </Field>
+        </div>
+        <FieldDescription>{{ $t('progression.saveWarning') }}</FieldDescription>
+      </FieldGroup>
 
       <div class="grid gap-5 xl:grid-cols-[19rem_minmax(0,1fr)_18rem]">
         <aside class="space-y-5 rounded-lg border bg-card p-4">
           <div>
-            <h3 class="font-semibold">{{ $t('progression.challengeCatalog') }}</h3>
-            <p class="mb-3 text-xs text-muted-foreground">{{ $t('progression.challengeImportHint') }}</p>
+            <h3 class="mb-3 font-semibold">{{ $t('progression.challengeCatalog') }}</h3>
             <div class="mb-3 grid gap-2">
               <Input v-model="challengeSearch" :placeholder="$t('progression.searchChallenges')" :aria-label="$t('progression.searchChallenges')" />
               <Select v-model="challengeDirection">
@@ -76,24 +80,24 @@ const {
               <Button v-for="challenge in filteredChallenges" :key="challenge.id"
                 type="button" variant="ghost" :disabled="!canWrite || !!batch"
                 class="flex w-full items-center justify-between gap-2 px-2 text-left text-sm"
+                :aria-label="$t('progression.importChallengeNamed', { name: challenge.customTitle || challenge.title || '' })"
                 @click="addChallenge(challenge)">
                 <span class="truncate">{{ challenge.customTitle || challenge.title }}</span>
-                <span class="shrink-0 text-xs text-muted-foreground">+</span>
+                <span aria-hidden="true" class="shrink-0 text-xs text-muted-foreground">+</span>
               </Button>
               <p v-if="!availableChallenges.length" class="text-xs text-muted-foreground">{{ $t('progression.noChallenges') }}</p>
               <p v-else-if="!filteredChallenges.length" class="text-xs text-muted-foreground">{{ $t('progression.noMatchingChallenges') }}</p>
             </ScrollSurface>
           </div>
           <div class="border-t pt-4">
-            <h3 class="font-semibold">{{ $t('progression.badgeCatalog') }}</h3>
-            <p class="mb-3 text-xs text-muted-foreground">{{ $t('progression.badgeImportHint') }}</p>
+            <h3 class="mb-3 font-semibold">{{ $t('progression.badgeCatalog') }}</h3>
             <ScrollSurface axis="y" class="max-h-56" :aria-label="$t('progression.badgeCatalog')">
               <div v-for="badge in badges" :key="badge.id" class="flex items-center gap-2 rounded border p-2">
-                <img :src="badge.imageUrl" :alt="badge.name" class="size-9 rounded object-cover" />
+                <img :src="badge.imageUrl" alt="" class="size-9 rounded object-cover" />
                 <span class="min-w-0 flex-1 truncate text-sm">{{ badge.name }}</span>
-                <Button type="button" size="icon-sm" variant="ghost" :disabled="!canWrite || !!batch" :aria-label="$t('progression.importBadge')" @click="addBadge(badge)">+</Button>
-                <Button type="button" size="icon-sm" variant="ghost" :disabled="!canWrite" :aria-label="$t('progression.editBadge')" @click="beginEditBadge(badge)">✎</Button>
-                <Button type="button" size="icon-sm" variant="ghost" :disabled="!canWrite" :aria-label="$t('progression.deleteBadge')" @click="deleteBadge(badge.id!)">×</Button>
+                <Button type="button" size="icon-sm" variant="ghost" :disabled="!canWrite || !!batch" :aria-label="$t('progression.importBadgeNamed', { name: badge.name ?? '' })" @click="addBadge(badge)">+</Button>
+                <Button type="button" size="icon-sm" variant="ghost" :disabled="!canWrite" :aria-label="$t('progression.editBadgeNamed', { name: badge.name ?? '' })" @click="beginEditBadge(badge)">✎</Button>
+                <Button type="button" size="icon-sm" variant="ghost" :disabled="!canWrite" :aria-label="$t('progression.deleteBadgeNamed', { name: badge.name ?? '' })" @click="deleteBadge(badge.id!)">×</Button>
               </div>
             </ScrollSurface>
             <FieldGroup v-if="editingBadgeId && canWrite" class="mt-3 gap-2 rounded border p-2">
@@ -133,7 +137,8 @@ const {
           </div>
         </aside>
 
-        <div class="relative min-h-[46rem] overflow-hidden rounded-lg border bg-card">
+        <div class="relative min-h-[46rem] overflow-hidden rounded-lg border bg-card"
+          :class="{ 'xl:col-span-2': !batch && selectedCount === 0 && !selectedEdge }">
           <component :is="ProgressionCanvas" v-model:nodes="nodes" v-model:edges="edges"
             :read-only="!canWrite" :batch-mode="!!batch" :batch-source-id="batchSourceId"
             :batch-selected-ids="batchTargets" :batch-disabled-reasons="batchDisabledReasons"
@@ -146,15 +151,13 @@ const {
           </div>
         </div>
 
-        <aside class="rounded-lg border bg-card p-4">
-          <h3 class="font-semibold">{{ $t('progression.inspector') }}</h3>
+        <aside v-if="batch || selectedCount > 0 || selectedEdge" class="rounded-lg border bg-card p-4">
+          <h3 class="font-semibold">{{ $t(batch ? 'progression.selectSuccessors' : 'progression.inspector') }}</h3>
           <div v-if="batch" class="mt-4 flex flex-col gap-3">
-            <p class="text-sm font-medium">{{ $t('progression.batchSuccessors') }}</p>
-            <p class="text-xs text-muted-foreground">{{ $t('progression.batchInstruction') }}</p>
             <p class="text-sm">{{ $t('progression.predecessorCondition') }}</p>
             <div class="flex flex-wrap gap-2">
-              <Button size="sm" :variant="batchCondition === 0 ? 'default' : 'outline'" @click="setBatchCondition(0)">{{ $t('progression.completed') }}</Button>
-              <Button size="sm" :variant="batchCondition === 1 ? 'default' : 'outline'" @click="setBatchCondition(1)">{{ $t('progression.incomplete') }}</Button>
+              <Button size="sm" :variant="batchCondition === 0 ? 'default' : 'outline'" :aria-pressed="batchCondition === 0" @click="setBatchCondition(0)">{{ $t('progression.completed') }}</Button>
+              <Button size="sm" :variant="batchCondition === 1 ? 'default' : 'outline'" :aria-pressed="batchCondition === 1" @click="setBatchCondition(1)">{{ $t('progression.incomplete') }}</Button>
             </div>
             <Button :disabled="!batchTargets.size" @click="applyBatch">{{ $t('progression.addConnections', { count: batchTargets.size }) }}</Button>
             <Button variant="secondary" @click="cancelBatch">{{ $t('common.action.cancel') }}</Button>
@@ -165,13 +168,12 @@ const {
           </div>
           <div v-else-if="selectedEdge" class="mt-4 space-y-4">
             <p class="text-sm">{{ $t('progression.predecessorCondition') }}</p>
-            <Button size="sm" :variant="selectedEdge.data?.condition === 0 ? 'default' : 'outline'" :disabled="!canWrite" @click="setEdgeCondition(0)">{{ $t('progression.completed') }}</Button>
-            <Button size="sm" :variant="selectedEdge.data?.condition === 1 ? 'default' : 'outline'" :disabled="!canWrite" @click="setEdgeCondition(1)">{{ $t('progression.incomplete') }}</Button>
+            <Button size="sm" :variant="selectedEdge.data?.condition === 0 ? 'default' : 'outline'" :aria-pressed="selectedEdge.data?.condition === 0" :disabled="!canWrite" @click="setEdgeCondition(0)">{{ $t('progression.completed') }}</Button>
+            <Button size="sm" :variant="selectedEdge.data?.condition === 1 ? 'default' : 'outline'" :aria-pressed="selectedEdge.data?.condition === 1" :disabled="!canWrite" @click="setEdgeCondition(1)">{{ $t('progression.incomplete') }}</Button>
             <Button v-if="canWrite" size="sm" variant="destructive" @click="removeSelected">{{ $t('progression.removeEdge') }}</Button>
           </div>
           <div v-else-if="selectedNode" class="mt-4 space-y-3">
             <p class="break-words text-sm font-medium">{{ selectedNode.data?.title }}</p>
-            <p class="text-xs text-muted-foreground">{{ selectedNode.data?.kind === 0 ? $t('progression.challengeNode') : $t('progression.badgeNode') }}</p>
             <Field orientation="horizontal">
               <Switch :id="`progression-node-gate-${selectedNode.id}`"
                 :model-value="selectedNode.data?.requiresPrerequisites ?? true"
@@ -182,16 +184,12 @@ const {
                   : $t('progression.badgeRequiresPrerequisites') }}
               </FieldLabel>
             </Field>
-            <p class="text-xs leading-5 text-muted-foreground">
-              {{ selectedNode.data?.kind === 0
-                ? $t('progression.challengeGateHint')
-                : $t('progression.badgeGateHint') }}
-            </p>
+            <FieldDescription v-if="enabled && selectedNode.data?.kind === 1 && !selectedNode.data.requiresPrerequisites">
+              {{ $t('progression.badgeGateHint') }}
+            </FieldDescription>
             <Button v-if="canWrite" size="sm" @click="beginBatch">{{ $t('progression.batchSuccessors') }}</Button>
             <Button v-if="canWrite" size="sm" variant="destructive" @click="removeSelected">{{ $t('progression.removeNode') }}</Button>
           </div>
-          <p v-else class="mt-4 text-sm text-muted-foreground">{{ $t('progression.selectHint') }}</p>
-          <p class="mt-6 text-xs leading-5 text-muted-foreground">{{ $t('progression.ruleHint') }}</p>
         </aside>
       </div>
     </template>

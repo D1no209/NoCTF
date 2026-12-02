@@ -119,7 +119,6 @@ const { startGateErrorMessage, competitionId, competition, canWrite, canManagePe
       <section id="competition-flag-management" class="flex flex-col gap-4 py-4 first:pt-0 last:pb-0">
       <CardHeader>
         <CardTitle>{{ $t('administration.label.flagGeneration') }}</CardTitle>
-        <CardDescription>{{ $t('administration.competitionsBy.description.generateMissingTeamFlags') }}</CardDescription>
       </CardHeader>
       <CardContent class="flex flex-col gap-3">
         <div>

@@ -3,7 +3,7 @@ import { toRefs } from 'vue'
 import type { AdminChallengesIndexPageViewState } from '~/features/routes/admin/challenges/useAdminChallengesIndexPage'
 
 const viewProps = defineProps<{ state: AdminChallengesIndexPageViewState }>()
-const { Filter, Plus, canOrganize, templates, filteredTemplates, search, directionFilter, directionOptions, capabilityFilter, capabilityOptions, loading, loadError, includeDeleted, onlyMine, createOpen, setCreateOpen, templateCreated, visibilityLabel, AdminDateTime, ChallengeTemplateCreateDialog, page, pageCount, total, pageLimit, pageLoading, loadPage, setPageSize } = toRefs(viewProps.state)
+const { Filter, Plus, canOrganize, templates, filteredTemplates, hasFilters, search, directionFilter, directionOptions, capabilityFilter, capabilityOptions, loading, loadError, includeDeleted, onlyMine, createOpen, setCreateOpen, templateCreated, visibilityLabel, AdminDateTime, ChallengeTemplateCreateDialog, page, pageCount, total, pageLimit, pageLoading, loadPage, setPageSize } = toRefs(viewProps.state)
 </script>
 
 <template>
@@ -89,9 +89,7 @@ const { Filter, Plus, canOrganize, templates, filteredTemplates, search, directi
             <TableCell :colspan="7">
               <Empty>
                 <EmptyHeader>
-                  <EmptyTitle v-if="capabilityFilter !== 'all'">{{ $t('challengeNavigator.noMatches') }}</EmptyTitle>
-                  <EmptyTitle v-else>{{ $t('administration.label.questionTemplateYet') }}</EmptyTitle>
-                  <EmptyDescription v-if="capabilityFilter === 'all'">{{ $t('administration.challengesIndex.description.clickNewTemplateUpper') }}</EmptyDescription>
+                  <EmptyTitle>{{ $t(hasFilters ? 'challengeNavigator.noMatches' : 'administration.label.questionTemplateYet') }}</EmptyTitle>
                 </EmptyHeader>
               </Empty>
             </TableCell>

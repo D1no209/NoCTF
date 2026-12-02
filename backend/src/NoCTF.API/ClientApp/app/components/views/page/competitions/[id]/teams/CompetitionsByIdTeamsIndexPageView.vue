@@ -29,7 +29,6 @@ const { competitionId, TeamMembers, teams, loading, error, teamDisplayNames, ini
         <Empty v-else-if="!error && !teams.length" class="py-12">
           <EmptyHeader>
             <EmptyTitle>{{ $t('competitions.competitionsBy.description.thereRegistrationTeamYet') }}</EmptyTitle>
-            <EmptyDescription>{{ $t('competitions.competitionsBy.description.firstTeamSignCompete') }}</EmptyDescription>
           </EmptyHeader>
         </Empty>
         <Accordion v-else-if="teams.length" :key="`${page}:${pageLimit}`" type="single" collapsible>

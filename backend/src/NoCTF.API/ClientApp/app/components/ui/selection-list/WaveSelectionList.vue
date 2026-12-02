@@ -26,8 +26,7 @@ const { isOpen, setOpen } = useDisclosureGroups(() => props.groups, () => props.
             <CollapsibleTrigger as-child>
               <Button variant="ghost" data-slot="wave-group-trigger">
                 <slot name="group" :group="group">{{ group.label }}</slot>
-                <span class="ml-auto text-xs text-muted-foreground">{{ group.items.length }}</span>
-                <ChevronDown class="noctf-disclosure-chevron size-4" aria-hidden="true" />
+                <ChevronDown class="noctf-disclosure-chevron ml-auto size-4" aria-hidden="true" />
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent class="noctf-disclosure-content" role="listbox" :aria-label="group.label">

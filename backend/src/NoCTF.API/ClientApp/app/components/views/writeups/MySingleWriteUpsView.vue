@@ -16,7 +16,7 @@ const { loading, error, search, status, statusOptions, filtered, rows, load, ope
     <Alert v-if="error" variant="destructive"><AlertDescription>{{ $message(error) }}</AlertDescription></Alert>
     <Skeleton v-if="loading" class="h-72 w-full" />
     <Table v-else-if="rows.length"><TableHeader><TableRow><TableHead>{{ $t('writeUp.challenge') }}</TableHead><TableHead>{{ $t('common.label.status') }}</TableHead><TableHead class="text-right" /></TableRow></TableHeader><TableBody><TableRow v-for="row in rows" :key="row.challenge.id"><TableCell class="font-medium">{{ row.challenge.title }}</TableCell><TableCell><Badge variant="secondary">{{ $t(row.statusKey) }}</Badge></TableCell><TableCell class="text-right"><Button size="sm" variant="outline" :disabled="row.challenge.locked" @click="open(row.challenge.id)">{{ $t('challengeWriteUp.write') }}</Button></TableCell></TableRow></TableBody></Table>
-    <Empty v-else><EmptyHeader><EmptyTitle>{{ $t(filtered ? 'challengeWriteUp.noMatchingChallenges' : 'challengeWriteUp.noChallenges') }}</EmptyTitle><EmptyDescription v-if="filtered">{{ $t('challengeWriteUp.tryOtherFilters') }}</EmptyDescription></EmptyHeader><EmptyContent v-if="filtered"><Button variant="outline" @click="clearFilters">{{ $t('challengeWriteUp.clearFilters') }}</Button></EmptyContent></Empty>
+    <Empty v-else><EmptyHeader><EmptyTitle>{{ $t(filtered ? 'challengeWriteUp.noMatchingChallenges' : 'challengeWriteUp.noChallenges') }}</EmptyTitle></EmptyHeader><EmptyContent v-if="filtered"><Button variant="outline" @click="clearFilters">{{ $t('challengeWriteUp.clearFilters') }}</Button></EmptyContent></Empty>
     <Button v-if="error" variant="ghost" @click="load">{{ $t('common.label.retry') }}</Button>
   </CardContent></Card>
 </template>

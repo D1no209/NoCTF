@@ -69,7 +69,6 @@ const { activeTab, ChallengeWriteUpReview, Download, FileSearch, MessageCircleQu
           <Empty class="h-full min-h-0">
             <EmptyHeader>
               <EmptyTitle>{{ $t('writeUp.noSubmissions') }}</EmptyTitle>
-              <EmptyDescription>{{ $t('writeUp.noSubmissionsDescription') }}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         </CardContent>

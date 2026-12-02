@@ -52,7 +52,6 @@ const { embedded, ArrowLeft, competitionReturnPath, competitionReturnLabel, hasS
     <Empty v-else-if="!error && initialized && !items.length" class="border py-12">
       <EmptyHeader>
         <EmptyTitle>{{ $t('competitions.label.newsYet') }}</EmptyTitle>
-        <EmptyDescription>{{ $t('competitions.competitionsBy.description.announcementsTopicReleasesBlood') }}</EmptyDescription>
       </EmptyHeader>
     </Empty>
 

@@ -12,7 +12,6 @@ const { canWrite, eventsFrom, eventsTo, exportingEvents, exportEvents, includePr
       <section id="competition-event-export" class="flex flex-col gap-4 py-4 first:pt-0 last:pb-0">
       <CardHeader>
         <CardTitle>{{ $t('administration.label.eventExportJsonl') }}</CardTitle>
-        <CardDescription>{{ $t('administration.competitionsBy.description.exportCompetitionEventStream') }}</CardDescription>
       </CardHeader>
       <CardContent class="flex flex-wrap items-end gap-3">
         <Field>

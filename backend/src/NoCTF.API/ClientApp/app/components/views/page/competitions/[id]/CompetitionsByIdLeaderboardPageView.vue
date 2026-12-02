@@ -49,7 +49,7 @@ const { ArrowLeft, ChevronLeft, ChevronRight, Download, History, Medal, Trophy, 
       <p class="text-sm text-muted-foreground">{{ $t('leaderboard.label.lastUpdated', { time: formatDateTime(board.snapshot.value.generatedAt) }) }}</p>
       <Alert v-if="board.processing.value"><AlertDescription>{{ $t('common.competitionChallenge.description.scoreboardDataProjectedWait') }}</AlertDescription></Alert>
       <Alert v-if="board.snapshot.value.dataScope === 'Frozen'"><AlertDescription>{{ $t('leaderboard.competitionsBy.description.leaderboardFrozenSnapshot', { time: formatDateTime(board.snapshot.value.dataAsOf) }) }}</AlertDescription></Alert>
-      <Empty v-if="board.snapshot.value.dataScope === 'Hidden'" class="border py-12"><EmptyHeader><EmptyTitle>{{ $t('common.competitionsBy.description.rankingsPublicYet') }}</EmptyTitle><EmptyDescription>{{ $t('common.competitionsBy.description.organizerCurrentlyHidesRanking') }}</EmptyDescription></EmptyHeader></Empty>
+      <Empty v-if="board.snapshot.value.dataScope === 'Hidden'" class="border py-12"><EmptyHeader><EmptyTitle>{{ $t('common.competitionsBy.description.rankingsPublicYet') }}</EmptyTitle></EmptyHeader></Empty>
       <template v-else>
         <Alert v-if="isCtf && trendsError" variant="destructive"><AlertDescription class="flex items-center justify-between gap-3"><span>{{ $message(trendsError) }}</span><Button variant="outline" size="sm" @click="loadTrends">{{ $t('common.label.retry') }}</Button></AlertDescription></Alert>
         <div v-if="isCtf" data-slot="leaderboard-trend-panel">
@@ -183,8 +183,8 @@ const { ArrowLeft, ChevronLeft, ChevronRight, Download, History, Medal, Trophy, 
     />
 
     <Dialog v-model:open="detailOpen">
-      <DialogScrollContent data-score-detail-dialog class="max-h-[85vh] sm:max-w-2xl">
-        <DialogHeader><DialogTitle>{{ detailTeam ? displayTeamName(detailTeam) : '' }} · {{ board.challengesById.value.get(detailColumn?.competitionChallengeId ?? '')?.title ?? $t('common.label.unknownQuestion') }} · {{ detailColumn ? roundLabel(detailColumn) : '' }}</DialogTitle><DialogDescription>{{ isCtf ? $t('leaderboard.competitionsBy.description.scoresComeAuthoritativeServer') : $t('leaderboard.competitionsBy.description.scoresStatesComeAuthoritative') }}</DialogDescription></DialogHeader>
+      <DialogScrollContent data-score-detail-dialog class="max-h-[85vh] sm:max-w-2xl" :aria-describedby="undefined">
+        <DialogHeader><DialogTitle>{{ detailTeam ? displayTeamName(detailTeam) : '' }} · {{ board.challengesById.value.get(detailColumn?.competitionChallengeId ?? '')?.title ?? $t('common.label.unknownQuestion') }} · {{ detailColumn ? roundLabel(detailColumn) : '' }}</DialogTitle></DialogHeader>
         <Alert v-if="detailError" variant="destructive"><AlertDescription>{{ $message(detailError) }}</AlertDescription></Alert>
         <div v-if="detailLoading" class="flex items-center justify-center py-10"><Spinner /></div>
         <template v-else-if="detail">
@@ -201,8 +201,8 @@ const { ArrowLeft, ChevronLeft, ChevronRight, Download, History, Medal, Trophy, 
     </Dialog>
 
     <Dialog v-model:open="adjustmentOpen">
-      <DialogScrollContent class="max-h-[85vh] sm:max-w-xl">
-        <DialogHeader><DialogTitle>{{ adjustmentTeam ? displayTeamName(adjustmentTeam) : '' }} · {{ $t('leaderboard.label.globalAdjustments') }}</DialogTitle><DialogDescription>{{ $t('leaderboard.competitionsBy.description.completeAdjustmentHistoryComes') }}</DialogDescription></DialogHeader>
+      <DialogScrollContent class="max-h-[85vh] sm:max-w-xl" :aria-describedby="undefined">
+        <DialogHeader><DialogTitle>{{ adjustmentTeam ? displayTeamName(adjustmentTeam) : '' }} · {{ $t('leaderboard.label.globalAdjustments') }}</DialogTitle></DialogHeader>
         <Alert v-if="adjustmentError" variant="destructive"><AlertDescription>{{ $message(adjustmentError) }}</AlertDescription></Alert>
         <div v-if="adjustmentLoading" class="flex items-center justify-center py-10"><Spinner /></div>
         <template v-else-if="adjustmentDetail">

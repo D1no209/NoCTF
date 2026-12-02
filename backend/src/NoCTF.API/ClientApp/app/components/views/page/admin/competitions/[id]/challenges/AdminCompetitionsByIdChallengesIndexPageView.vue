@@ -68,7 +68,6 @@ const { scoreTagDetails } = toRefs(viewProps.state)
     <Empty v-else-if="items.length === 0" class="border border-dashed py-12">
       <EmptyHeader>
         <EmptyTitle>{{ $t('administration.label.titleYet') }}</EmptyTitle>
-        <EmptyDescription>{{ $t('administration.competitionsBy.description.startConfiguringCompetitionAdding') }}</EmptyDescription>
       </EmptyHeader>
     </Empty>
 

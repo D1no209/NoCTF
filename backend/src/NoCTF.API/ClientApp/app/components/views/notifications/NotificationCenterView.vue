@@ -73,7 +73,6 @@ const { ArrowRight, Bell, Mail, selected, selectedId, thread, threadLoading, thr
               <EmptyHeader>
                 <EmptyMedia variant="icon"><Mail /></EmptyMedia>
                 <EmptyTitle>{{ $t('notifications.notificationCenter.description.selectMessageViewDetails') }}</EmptyTitle>
-                <EmptyDescription>{{ $t('notifications.notificationCenter.description.messageBodyProcessingEntry') }}</EmptyDescription>
               </EmptyHeader>
             </Empty>
 

@@ -33,9 +33,10 @@ const { ShieldCheck, Swords, Users, directionGlyph, groupIcon, isCtf, isAwdp, lo
       <p v-else-if="dataScope === 'Frozen'" class="text-xs text-muted-foreground" role="status">{{ $t('challenges.competitionChallenge.description.rankingListFrozenQuestion') }}</p>
     </template>
     <template #group="{ group }">
-      <span class="inline-flex items-center gap-2 font-semibold" :class="directionWatermarkClass(group.value)">
+      <span class="inline-flex min-w-0 flex-1 items-center gap-2 font-semibold" :class="directionWatermarkClass(group.value)">
         <LucideIcon v-if="groupIcon(group.value)" :name="groupIcon(group.value)!" /><TechnicalIcon v-else :name="directionGlyph(group.value)" />
         <span>{{ group.label }}</span>
+        <span class="ml-auto text-xs font-normal text-muted-foreground">{{ group.items.length }}</span>
       </span>
     </template>
     <template #item="{ item }">

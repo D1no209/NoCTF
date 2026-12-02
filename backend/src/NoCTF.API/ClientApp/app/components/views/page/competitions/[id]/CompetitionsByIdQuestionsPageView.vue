@@ -106,7 +106,6 @@ const { maximumQuestionBodyLength, maximumQuestionTitleLength, minimumQuestionBo
       <Empty v-else-if="initialized && !questions.length" class="border py-8">
         <EmptyHeader>
           <EmptyTitle>{{ $t('notifications.label.consultationYet') }}</EmptyTitle>
-          <EmptyDescription>{{ $t('notifications.competitionsBy.description.encounterProblemInitiateConsultation') }}</EmptyDescription>
         </EmptyHeader>
       </Empty>
       <ul v-else-if="questions.length" class="flex flex-col gap-2">

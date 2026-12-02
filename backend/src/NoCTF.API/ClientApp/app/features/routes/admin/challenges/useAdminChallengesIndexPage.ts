@@ -85,6 +85,8 @@ export function useAdminChallengesIndexPage() {
     .sort((left, right) => left.label.localeCompare(right.label)))
 
   const filteredTemplates = computed(() => templates.value)
+  const hasFilters = computed(() => !!search.value.trim() || onlyMine.value
+    || directionFilter.value !== 'all' || capabilityFilter.value !== 'all')
 
   const pagination = useOffsetPagination<ChallengeTemplate>(async ({ offset, limit, desc }) => {
     const generation = requestGeneration
@@ -241,6 +243,7 @@ export function useAdminChallengesIndexPage() {
       canOrganize,
       templates,
       filteredTemplates,
+      hasFilters,
       search,
       directionFilter,
       directionOptions,

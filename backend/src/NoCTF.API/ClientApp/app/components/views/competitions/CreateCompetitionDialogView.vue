@@ -8,10 +8,9 @@ const { open, canOrganize, title, description, mode, startTime, endTime, teamReg
 
 <template>
   <Dialog :open="open" @update:open="setOpen">
-    <DialogContent class="flex max-h-[calc(100dvh-2rem)] flex-col p-0 sm:max-w-3xl">
+    <DialogContent class="flex max-h-[calc(100dvh-2rem)] flex-col p-0 sm:max-w-3xl" :aria-describedby="undefined">
       <DialogHeader class="px-6 pt-6">
         <DialogTitle>{{ $t('competitions.label.newCompetition') }}</DialogTitle>
-        <DialogDescription>{{ $t('competitions.createCompetition.validation.gameModeFormat') }}</DialogDescription>
       </DialogHeader>
 
       <Alert v-if="!canOrganize" variant="destructive" class="mx-6">
@@ -35,7 +34,7 @@ const { open, canOrganize, title, description, mode, startTime, endTime, teamReg
           <Field>
             <FieldLabel for="create-competition-mode">{{ $t('common.label.gameMode') }}</FieldLabel>
             <Select v-model="mode">
-              <SelectTrigger id="create-competition-mode" class="w-full">
+              <SelectTrigger id="create-competition-mode" class="w-full" aria-describedby="create-competition-mode-rule">
                 <SelectValue :placeholder="$t('common.label.selectMode')" />
               </SelectTrigger>
               <SelectContent>
@@ -44,7 +43,7 @@ const { open, canOrganize, title, description, mode, startTime, endTime, teamReg
                 </SelectGroup>
               </SelectContent>
             </Select>
-            <FieldDescription>{{ $t('competitions.createCompetition.validation.modifiedCreationFormat') }}</FieldDescription>
+            <FieldDescription id="create-competition-mode-rule">{{ $t('competitions.createCompetition.validation.modifiedCreationFormat') }}</FieldDescription>
           </Field>
           <Field orientation="horizontal">
             <Checkbox id="create-competition-staff-only" v-model="staffOnly" />
