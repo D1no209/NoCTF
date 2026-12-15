@@ -1,7 +1,7 @@
 # Build backend binaries only. BASE_IMAGE must be the deployed Host image pinned by digest.
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE} AS deployed
-FROM mcr.microsoft.com/dotnet/sdk:10.0.302@sha256:72dd743782f2ae7e5476fd64f6a460045e3998dc862218b80e6944cba79a01b0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:8e275ae10c1e25bad09a33afd15ae38a96fb8c7b7183b3a158a35d58e4dd46da AS build
 WORKDIR /src
 COPY backend/ ./backend/
 WORKDIR /src/backend

@@ -8,7 +8,7 @@ COPY backend/scripts/Validate-Translations.ts /src/backend/scripts/Validate-Tran
 RUN bun run postinstall
 RUN bun --bun run generate
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.302@sha256:72dd743782f2ae7e5476fd64f6a460045e3998dc862218b80e6944cba79a01b0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:8e275ae10c1e25bad09a33afd15ae38a96fb8c7b7183b3a158a35d58e4dd46da AS build
 WORKDIR /src
 COPY backend/ ./backend/
 WORKDIR /src/backend
@@ -31,7 +31,7 @@ RUN export ASPNETCORE_ENVIRONMENT=Production \
     && ! grep -q '^ERROR:' /src/backend/artifacts/noctf-codegen.log
 RUN dotnet publish src/NoCTF.Host/NoCTF.Host.csproj -c Release -o /app/host /p:BuildSpaOnPublish=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.10@sha256:f1126d438ccc359f51cc6d4701a8deae513856cf10f5fe645d29ea6403dcac6b AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:70aed2775011f119f2f2cca25a498b252db7bd67e6a683fd2b76ac729c21e784 AS runtime
 RUN sed -i 's|http://archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g; s|http://security.ubuntu.com/ubuntu|https://security.ubuntu.com/ubuntu|g' \
         /etc/apt/sources.list.d/ubuntu.sources \
     && apt-get update \
