@@ -32,15 +32,12 @@ const { KeyRound, RefreshCw, Send, ShieldCheck, configuration, humanVerification
 
     <template v-else-if="configuration">
       <Card v-if="humanVerification">
-        <CardHeader class="flex flex-row items-start justify-between gap-4">
-          <div class="flex min-w-0 flex-col gap-1">
-            <CardTitle class="flex items-center gap-2">
-              <ShieldCheck class="size-5" />
-              {{ $t('administration.label.humanVerificationConfiguration') }}
-            </CardTitle>
-            <CardDescription>{{ $t('administration.label.humanVerificationAdminDescription') }}</CardDescription>
-          </div>
-          <Badge :variant="humanVerificationReady ? 'secondary' : 'outline'">
+        <CardHeader class="flex flex-row flex-wrap items-center justify-between gap-3">
+          <CardTitle class="flex items-center gap-2">
+            <ShieldCheck class="size-5" aria-hidden="true" />
+            {{ $t('administration.label.humanVerificationConfiguration') }}
+          </CardTitle>
+          <Badge v-if="humanForm.provider !== 'None'" :variant="humanVerificationReady ? 'secondary' : 'outline'">
             {{ humanVerificationReady ? $t('administration.label.configurationComplete') : $t('administration.label.configurationIncomplete') }}
           </Badge>
         </CardHeader>
@@ -61,7 +58,6 @@ const { KeyRound, RefreshCw, Send, ShieldCheck, configuration, humanVerification
                     </SelectGroup>
                   </SelectContent>
                 </Select>
-                <FieldDescription>{{ $t('administration.label.humanVerificationProviderDescription') }}</FieldDescription>
               </Field>
               <Field orientation="horizontal">
                 <Switch
@@ -69,33 +65,28 @@ const { KeyRound, RefreshCw, Send, ShieldCheck, configuration, humanVerification
                   v-model="humanForm.enabled"
                   :disabled="humanVerificationSaving || humanForm.provider === 'None' || (!humanVerificationReady && !humanForm.enabled)"
                 />
-                <FieldContent>
-                  <FieldLabel for="human-verification-enabled">{{ $t('administration.label.enableHumanVerification') }}</FieldLabel>
-                  <FieldDescription>{{ $t('administration.label.humanVerificationProtectedOperations') }}</FieldDescription>
-                </FieldContent>
+                <FieldLabel for="human-verification-enabled">{{ $t('administration.label.enableHumanVerification') }}</FieldLabel>
               </Field>
-              <Field orientation="horizontal">
-                <Switch
-                  id="human-verification-runtime-enabled"
-                  v-model="humanForm.runtimeEnabled"
-                  :disabled="humanVerificationSaving || !humanForm.enabled || humanForm.provider === 'None'"
-                />
-                <FieldContent>
-                  <FieldLabel for="human-verification-runtime-enabled">{{ $t('administration.platformEmail.description.requireHumanVerificationContainer') }}</FieldLabel>
-                  <FieldDescription>{{ $t('administration.label.containerHumanVerificationDescription') }}</FieldDescription>
-                </FieldContent>
-              </Field>
-              <Field orientation="horizontal">
-                <Switch
-                  id="human-verification-evaluation-enabled"
-                  v-model="humanForm.evaluationEnabled"
-                  :disabled="humanVerificationSaving || !humanForm.enabled || humanForm.provider === 'None'"
-                />
-                <FieldContent>
-                  <FieldLabel for="human-verification-evaluation-enabled">{{ $t('administration.platformEmail.description.requireHumanVerificationFlag') }}</FieldLabel>
-                  <FieldDescription>{{ $t('administration.platformEmail.label.flagSubmissionHumanVerification') }}</FieldDescription>
-                </FieldContent>
-              </Field>
+              <div v-if="humanForm.enabled && humanForm.provider !== 'None'" class="grid gap-4 sm:grid-cols-2">
+                <Field orientation="horizontal">
+                  <Switch id="human-verification-runtime-enabled" v-model="humanForm.runtimeEnabled"
+                    aria-describedby="verification-runtime-scope"
+                    :disabled="humanVerificationSaving" />
+                  <FieldContent>
+                    <FieldLabel for="human-verification-runtime-enabled">{{ $t('administration.platformEmail.description.requireHumanVerificationContainer') }}</FieldLabel>
+                    <FieldDescription id="verification-runtime-scope">{{ $t('administration.label.containerHumanVerificationDescription') }}</FieldDescription>
+                  </FieldContent>
+                </Field>
+                <Field orientation="horizontal">
+                  <Switch id="human-verification-evaluation-enabled" v-model="humanForm.evaluationEnabled"
+                    aria-describedby="verification-evaluation-scope"
+                    :disabled="humanVerificationSaving" />
+                  <FieldContent>
+                    <FieldLabel for="human-verification-evaluation-enabled">{{ $t('administration.platformEmail.description.requireHumanVerificationFlag') }}</FieldLabel>
+                    <FieldDescription id="verification-evaluation-scope">{{ $t('administration.platformEmail.label.flagSubmissionHumanVerification') }}</FieldDescription>
+                  </FieldContent>
+                </Field>
+              </div>
 
               <template v-if="humanForm.provider === 'Cap'">
                 <Field>
@@ -217,7 +208,6 @@ const { KeyRound, RefreshCw, Send, ShieldCheck, configuration, humanVerification
                 <Spinner v-if="humanVerificationSaving" data-icon="inline-start" />
                 {{ $t('administration.label.saveChanges') }}
               </Button>
-              <span class="text-sm text-muted-foreground">{{ $t('administration.label.provider') }}: {{ humanVerificationProviderLabel }}</span>
             </div>
           </UiForm>
         </CardContent>

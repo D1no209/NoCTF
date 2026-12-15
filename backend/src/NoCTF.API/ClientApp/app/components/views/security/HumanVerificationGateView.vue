@@ -8,14 +8,13 @@ const { ShieldCheck, TurnstileWidget, open, provider, challengeId, siteKey, prog
 
 <template>
   <Dialog :open="open" @update:open="setOpen">
-    <DialogContent :show-close-button="false" class="sm:max-w-md">
-      <CardHeader class="pb-1">
-        <CardTitle class="flex items-center gap-2 text-lg">
+    <DialogContent :show-close-button="false" :aria-describedby="undefined" class="sm:max-w-md">
+      <DialogHeader class="pb-1">
+        <DialogTitle class="flex items-center gap-2 text-lg">
           <component :is="ShieldCheck" class="size-5 text-primary" aria-hidden="true" />
           {{ $t('common.label.completeHumanVerification') }}
-        </CardTitle>
-        <CardDescription>{{ $t('common.humanVerification.description.completeVerificationSensitive') }}</CardDescription>
-      </CardHeader>
+        </DialogTitle>
+      </DialogHeader>
       <CardContent class="grid min-h-24 place-items-center gap-3 py-4 text-center">
         <Alert v-if="errorMessage" variant="destructive" class="w-full text-left">
           <AlertDescription>{{ errorMessage }}</AlertDescription>
