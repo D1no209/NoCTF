@@ -43,7 +43,11 @@ describe('competition direction catalog', () => {
     expect(app.saved[0].body.items[1]).toEqual(row('unused', '自定义 Research', 'network'))
     app.state.items.value[1].name = ' web '
     expect(app.state.canSave.value).toBe(false)
+    expect(app.state.nameErrors.value).toEqual(['directionSettings.duplicateName', 'directionSettings.duplicateName'])
+    app.state.items.value[1].name = '  '
+    expect(app.state.nameErrors.value).toEqual([null, 'directionSettings.invalidName'])
     app.state.items.value[1].name = 'Research'
+    expect(app.state.nameErrors.value).toEqual([null, null])
     app.state.items.value[1].icon = 'fake-icon'
     expect(app.state.canSave.value).toBe(false)
     app.stop()

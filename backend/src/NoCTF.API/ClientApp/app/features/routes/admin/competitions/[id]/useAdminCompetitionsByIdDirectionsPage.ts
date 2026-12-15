@@ -7,10 +7,15 @@ import type { NoCtfapiEndpointsAdministrationCompetitionsCompetitionDirectionRes
 import { useCompetitionAdmin } from '~/lib/admin-competition'
 import { isLucideIconName, normalizeLucideIconName } from '~/lib/lucide-icon-name'
 
-export function validateCompetitionDirections(items: ReadonlyArray<Direction>): boolean {
-  const names = items.map(item => item.name?.trim().toLowerCase())
-  return items.length > 0 && items.length <= 64 && names.every(name => !!name && name.length <= 96)
-    && new Set(names).size === names.length && items.every(item => isLucideIconName(item.icon ?? ''))
+function directionNameErrors(items: ReadonlyArray<Direction>) {
+  const names = items.map(item => item.name?.trim().toLowerCase() ?? '')
+  const counts = new Map<string, number>()
+  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1)
+  return names.map(name => {
+    if (!name || name.length > 96) return 'directionSettings.invalidName'
+    if (counts.get(name)! > 1) return 'directionSettings.duplicateName'
+    return null
+  })
 }
 
 export function useAdminCompetitionsByIdDirectionsPage() {
@@ -22,7 +27,10 @@ export function useAdminCompetitionsByIdDirectionsPage() {
   const used = ref(new Set<string>())
   let generation = 0
   let request: AbortController | undefined
-  const canSave = computed(() => canWrite.value && !loading.value && !saving.value && validateCompetitionDirections(items.value))
+  const nameErrors = computed(() => directionNameErrors(items.value))
+  const canSave = computed(() => canWrite.value && !loading.value && !saving.value
+    && items.value.length > 0 && items.value.length <= 64
+    && !nameErrors.value.some(Boolean) && items.value.every(item => isLucideIconName(item.icon ?? '')))
   async function load() {
     const version = ++generation
     request?.abort()
@@ -70,6 +78,6 @@ export function useAdminCompetitionsByIdDirectionsPage() {
   function canRemove(item: Direction) { return items.value.length > 1 && !used.value.has(item.id ?? '') }
   onMounted(() => void load())
   onBeforeUnmount(() => { generation++; request?.abort() })
-  return { Plus, Trash2, RefreshCw, items, loading, saving, error, canWrite, canSave, load, add, remove, save, canRemove, isLucideIconName }
+  return { Plus, Trash2, RefreshCw, items, nameErrors, loading, saving, error, canWrite, canSave, load, add, remove, save, canRemove, isLucideIconName }
 }
 export type AdminCompetitionsByIdDirectionsPageViewState = import('vue').ShallowUnwrapRef<ReturnType<typeof useAdminCompetitionsByIdDirectionsPage>>
