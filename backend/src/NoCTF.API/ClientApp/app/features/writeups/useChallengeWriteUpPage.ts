@@ -1,6 +1,6 @@
 import { markRaw } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
-import { ArrowLeft, BookOpen, Download, RefreshCw } from '@lucide/vue'
+import { ArrowLeft, Download, RefreshCw } from '@lucide/vue'
 import { getChallengeEndpoint, listChallengeWriteUps, getChallengeWriteUpQuote, unlockChallengeWriteUp, getChallengeWriteUpContent,
   prepareChallengeWriteUpBrowserAccess } from '~/api'
 import { message } from '~/utils/i18n'
@@ -112,7 +112,7 @@ export function useChallengeWriteUpPage(props: Readonly<{ mine?: boolean }>) {
     if (['ChallengeWriteUpPublished', 'ChallengeWriteUpWithdrawn', 'ChallengeWriteUpUnlocked', 'CompetitionUpdated', 'ChallengeUpdated'].includes(event.kind)) void load()
   }, onReconnected: () => void load() }) })
   onBeforeUnmount(() => { loadSequence++; readSequence++; unwatch?.() })
-  return { ArrowLeft, BookOpen, Download, RefreshCw, competitionId, challengeId, selectedId, selected, items, access, options,
+  return { ArrowLeft, Download, RefreshCw, competitionId, challengeId, selectedId, selected, items, access, options,
     loading, reading, downloading, confirmPending, error, contentError, content, pdfUrl, pdfKey, quote, confirmOpen, search, mine,
     disabled, mode, title, own, retained, narrow, benefit, load, select, read, confirm, setConfirmOpen, download, back, openMine, openPublic,
     CompetitionParticipantWorkspace: computed(() => mine.value ? markRaw(CompetitionParticipantWorkspaceComponent) : 'section'), Editor: markRaw(ChallengeWriteUpEditorComponent) }
