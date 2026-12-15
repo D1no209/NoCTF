@@ -162,10 +162,9 @@ const { scoreTagDetails } = toRefs(viewProps.state)
     />
 
     <Dialog v-model:open="addOpen">
-      <DialogContent>
+      <DialogContent :aria-describedby="undefined">
         <DialogHeader>
           <DialogTitle>{{ $t('administration.competitionsBy.label.addQuestionsQuestionBank') }}</DialogTitle>
-          <DialogDescription>{{ $t('administration.competitionsBy.description.selectQuestionBankTemplate.indexPageView') }}</DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <Alert v-if="addError" variant="destructive">
@@ -190,8 +189,8 @@ const { scoreTagDetails } = toRefs(viewProps.state)
                   </FieldLabel>
                 </div>
               </div>
-              <Select id="tpl" v-model="selectedTemplateId">
-                <SelectTrigger class="w-full">
+              <Select v-model="selectedTemplateId">
+                <SelectTrigger id="tpl" class="w-full">
                   <SelectValue :placeholder="$t('administration.label.selectTemplate')" />
                 </SelectTrigger>
                 <SelectContent>

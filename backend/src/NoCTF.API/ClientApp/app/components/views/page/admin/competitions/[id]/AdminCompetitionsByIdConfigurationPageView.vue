@@ -12,7 +12,6 @@ const { competitionId, SingleWriteUpSettings, refreshCompetition, competition, c
       <section id="competition-basic-configuration" class="flex flex-col gap-4 py-4 first:pt-0 last:pb-0">
       <CardHeader>
         <CardTitle>{{ $t('administration.label.basicInformation.configurationPageView') }}</CardTitle>
-        <CardDescription>{{ $t('administration.competitionsBy.validation.titleTimeFormat') }}</CardDescription>
       </CardHeader>
       <CardContent>
         <UiForm @submit.prevent="saveMeta">
@@ -164,10 +163,7 @@ const { competitionId, SingleWriteUpSettings, refreshCompetition, competition, c
       <Separator />
       <section id="competition-mode-configuration" class="flex flex-col gap-4 py-4 first:pt-0 last:pb-0">
       <CardHeader>
-        <CardTitle>{{ $t('administration.label.modeConfiguration') }}</CardTitle>
-        <CardDescription>
-          {{ $t('administration.label.modeSpecificSettings', { mode: enumLabel(GameModeLabel, config?.mode) }) }}
-        </CardDescription>
+        <CardTitle>{{ $t('administration.label.modeSpecificSettings', { mode: enumLabel(GameModeLabel, config?.mode ?? competition?.mode) }) }}</CardTitle>
       </CardHeader>
       <CardContent>
         <Button v-if="competition?.mode === 'LiveSolo'" as-child variant="outline">
