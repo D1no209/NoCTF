@@ -1,5 +1,48 @@
 import { expect, test } from 'bun:test'
 import { sourceFile } from './support/feature-source'
+import { computed, effectScope, markRaw, nextTick, reactive, ref, toRefs, watch } from 'vue'
+import { featureController } from './support/feature-controller'
+import type { useAppWorkspaceNav } from '../app/features/app/useAppWorkspaceNav'
+
+test('mobile menu closes on completed navigation and preserves desktop rail preferences', async () => {
+  const route = reactive({ path: '/admin/platform' })
+  const desktop = ref(false)
+  const destinations: string[] = []
+  const setup = await featureController<ReturnType<typeof useAppWorkspaceNav>, Parameters<typeof useAppWorkspaceNav>>(
+    'features/app/useAppWorkspaceNav.ts', 'useAppWorkspaceNav', {
+      computed, markRaw, ref, toRefs, watch, PanelLeftClose: {}, PanelLeftOpen: {}, ChevronDown: {},
+      useRoute: () => route, useMediaQuery: () => desktop, navigateTo: (path: string) => destinations.push(path),
+    })
+  const scope = effectScope()
+  const nav = scope.run(() => setup(reactive({ groups: [{ items: [
+    { to: '/admin/platform', label: 'Platform', icon: {}, exact: true },
+    { to: '/admin/platform/users', label: 'Users', icon: {} },
+  ] }] })))!
+  try {
+    expect(nav.mobileOpen.value).toBe(false)
+    nav.toggleMobile()
+    nav.selectPath('/admin/platform/users')
+    expect(destinations).toEqual(['/admin/platform/users'])
+    expect(nav.mobileOpen.value).toBe(true)
+    route.path = '/admin/platform/users'
+    await nextTick()
+    expect(nav.mobileOpen.value).toBe(false)
+    expect(nav.selectedPath.value).toBe(route.path)
+    desktop.value = true
+    await nextTick()
+    nav.toggleCollapsed()
+    desktop.value = false
+    await nextTick()
+    expect(nav.isCollapsed.value).toBe(false)
+    nav.toggleMobile()
+    nav.selectPath(route.path)
+    expect(nav.mobileOpen.value).toBe(false)
+    expect(destinations).toHaveLength(1)
+    desktop.value = true
+    await nextTick()
+    expect(nav.isCollapsed.value).toBe(true)
+  } finally { scope.stop() }
+})
 
 test('competition management keeps navigation fixed and scrolls animated content', async () => {
   const shell = await sourceFile(

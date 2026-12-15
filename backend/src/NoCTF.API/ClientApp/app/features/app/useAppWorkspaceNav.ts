@@ -1,4 +1,4 @@
-import { PanelLeftClose, PanelLeftOpen } from '@lucide/vue'
+import { ChevronDown, PanelLeftClose, PanelLeftOpen } from '@lucide/vue'
 import { useMediaQuery } from '@vueuse/core'
 import { markRaw, toRefs } from 'vue'
 
@@ -13,6 +13,8 @@ export function useAppWorkspaceNav(props: Readonly<{
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const collapsed = ref(false)
   const isCollapsed = computed(() => isDesktop.value && collapsed.value)
+  const mobileOpen = ref(false)
+  watch([() => route.path, isDesktop], () => { mobileOpen.value = false })
 
   function toggleCollapsed() {
     collapsed.value = !collapsed.value
@@ -38,6 +40,7 @@ export function useAppWorkspaceNav(props: Readonly<{
 
   function selectPath(path: string) {
     if (path !== route.path) void navigateTo(path)
+    else mobileOpen.value = false
   }
 
   return {
@@ -47,6 +50,9 @@ export function useAppWorkspaceNav(props: Readonly<{
       selectedPath,
       selectPath,
       isDesktop,
+      mobileOpen,
+      toggleMobile: () => { mobileOpen.value = !mobileOpen.value },
+      ChevronDown: markRaw(ChevronDown),
       isCollapsed,
       toggleCollapsed,
       CollapseIcon: markRaw(PanelLeftClose),

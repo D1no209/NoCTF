@@ -7,7 +7,7 @@ const { competition, role, loading, error, refresh, RoleLabel, navGroups, active
 </script>
 
 <template>
-  <component :is="AppWorkspaceNav" v-if="competition" :groups="navGroups" :title="competition.title">
+  <component :is="AppWorkspaceNav" v-if="competition" :groups="navGroups" :title="$t('navigation.competitionAdmin')">
     <div :data-workspace-scroll-content="usesPageScroll ? undefined : ''" data-competition-management-workspace
       class="mx-auto flex w-full flex-col gap-6 px-4 pt-8 md:px-6"
       :class="[isProgressionPage || isWriteUpReview || isSoloWorkspace ? 'max-w-none' : 'max-w-6xl', usesPageScroll ? 'pb-8' : 'h-full min-h-0']">
@@ -45,7 +45,7 @@ const { competition, role, loading, error, refresh, RoleLabel, navGroups, active
       <Skeleton class="h-64 w-full" />
     </div>
     <Alert v-else variant="destructive">
-      <AlertDescription>{{ error ?? $t('common.error.loadingCompetitionFailed') }}</AlertDescription>
+      <AlertDescription>{{ error ? $message(error) : $t('common.error.loadingCompetitionFailed') }}</AlertDescription>
     </Alert>
   </div>
 </template>

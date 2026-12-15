@@ -5,19 +5,27 @@ import type { AppWorkspaceNavViewState } from '~/features/app/useAppWorkspaceNav
 const viewProps = defineProps<{ state: AppWorkspaceNavViewState }>()
 const {
   title, groupOptions, options, selectedPath, selectPath,
-  isDesktop, isCollapsed, toggleCollapsed, CollapseIcon, ExpandIcon,
+  isDesktop, isCollapsed, toggleCollapsed, CollapseIcon, ExpandIcon, mobileOpen, toggleMobile, ChevronDown,
 } = toRefs(viewProps.state)
 </script>
 
 <template>
-  <div data-slot="app-workspace-nav" class="settings-workspace-page" :data-collapsed="isCollapsed ? 'true' : undefined">
+  <div data-slot="app-workspace-nav" class="settings-workspace-page" :data-collapsed="isCollapsed ? 'true' : undefined" :data-mobile-open="mobileOpen || undefined">
     <div class="settings-workspace-layout">
       <div data-workspace-nav-sidebar class="min-w-0">
-        <ChoiceSidebar :groups="isCollapsed ? undefined : groupOptions" :compact="isCollapsed" :items="options" :model-value="selectedPath" :label="title || $t('common.label.mainNavigation')" :loading-label="title || $t('common.label.mainNavigation')" :empty-label="title || $t('common.label.mainNavigation')" controls="settings-workspace-content" @update:model-value="selectPath">
+        <Button v-if="!isDesktop" type="button" variant="outline" class="h-11 w-full justify-between"
+          :aria-expanded="mobileOpen" aria-controls="workspace-menu" @click="toggleMobile">
+          {{ title || $t('common.label.mainNavigation') }}
+          <component :is="ChevronDown" class="noctf-disclosure-chevron size-4" aria-hidden="true" />
+        </Button>
+        <ChoiceSidebar v-show="isDesktop || mobileOpen" id="workspace-menu"
+          :groups="isCollapsed ? undefined : groupOptions" :compact="isCollapsed" :items="options" :model-value="selectedPath"
+          :label="title || $t('common.label.mainNavigation')" :loading-label="title || $t('common.label.mainNavigation')"
+          :empty-label="title || $t('common.label.mainNavigation')" controls="settings-workspace-content" @update:model-value="selectPath">
           <template #header>
-            <header class="flex min-h-11 items-center justify-between gap-2 pr-10" data-workspace-nav-header>
+            <header v-if="isDesktop" class="flex min-h-11 items-center justify-between gap-2 pr-10" data-workspace-nav-header>
               <h2 v-if="!isCollapsed" class="min-w-0 truncate text-base font-semibold">{{ title }}</h2>
-              <Button v-if="isDesktop" type="button" variant="ghost" size="icon" class="size-11 shrink-0"
+              <Button type="button" variant="ghost" size="icon" class="size-11 shrink-0"
                 :aria-label="$t(isCollapsed ? 'common.label.expandMenu' : 'common.label.collapseMenu')"
                 :aria-expanded="!isCollapsed" @click="toggleCollapsed">
                 <component :is="isCollapsed ? ExpandIcon : CollapseIcon" data-icon="inline-start" />
