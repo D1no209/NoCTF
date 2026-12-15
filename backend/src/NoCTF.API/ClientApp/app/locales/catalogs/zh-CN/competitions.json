@@ -1,7 +1,6 @@
 {
   "competitions.label.standingStale": "当前显示上次成功获取的本队概况，更新失败，请重试。",
   "awd.rules.changedEvent": "{actor} 修改了 {challenge} 的计分规则",
-  "competitions.competitionBroadcast.description.liveSolo": "比赛通知会在这里显示",
   "competitions.label.backToAdministration": "返回管理后台",
   "progression.title": "闯关与勋章",
   "progression.ctfOnly": "闯关图目前只支持 CTF 比赛。",
@@ -215,7 +214,6 @@
   "competitions.competitionsBy.error.modifyTeamNameFailed": "修改队名失败",
   "competitions.description.resubmitModifyingInformation": "修改信息后可重新提交:",
   "competitions.label.selectMembers": "选择成员",
-  "competitions.competitionBroadcast.description.bloodListQuestionsDiscipline": "血榜、题目与纪律消息会在这里更新",
   "competitions.label.inviteMembers": "邀请成员",
   "competitions.label.invitationCode": "邀请码",
   "competitions.competitionsBy.label.invitationCodeCopied": "邀请码已复制",
@@ -302,7 +300,6 @@
   "competitions.label.queue": "队列",
   "competitions.label.attackVerification": "攻击验证",
   "competitions.label.awaitingVerified": "等待已验证操作",
-  "competitions.awdpEvent.description.verifiedAttackDefenseResults": "攻击与防御结果将按发生顺序在此播报",
   "competitions.label.standing": "实时等待",
   "competitions.label.points": "无积分",
   "competitions.label.attackVerified": "攻击验证成功",

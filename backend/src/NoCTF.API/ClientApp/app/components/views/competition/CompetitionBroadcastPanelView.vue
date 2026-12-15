@@ -3,7 +3,7 @@ import { toRefs } from 'vue'
 import type { CompetitionBroadcastPanelViewState } from '~/features/competition/useCompetitionBroadcastPanel'
 
 const viewProps = defineProps<{ state: CompetitionBroadcastPanelViewState }>()
-const { Megaphone, items, loading, loadingMore, hasMore, historyError, error, broadcastMotionAttributes, refreshLatest, loadMore, fill, emptyDescriptionKey } = toRefs(viewProps.state)
+const { Megaphone, items, loading, loadingMore, hasMore, historyError, error, broadcastMotionAttributes, refreshLatest, loadMore, fill } = toRefs(viewProps.state)
 </script>
 
 <template>
@@ -15,12 +15,9 @@ const { Megaphone, items, loading, loadingMore, hasMore, historyError, error, br
     :class="fill ? 'flex min-h-0 flex-col' : 'xl:sticky xl:top-24'"
     aria-labelledby="competition-broadcast-title"
   >
-    <CardHeader class="flex flex-row items-center justify-between gap-3 px-4 py-3">
-      <div class="flex items-center gap-2">
-        <Megaphone class="size-4 text-primary" aria-hidden="true" />
-        <CardTitle id="competition-broadcast-title">{{ $t('competitions.label.competitionFeed') }}</CardTitle>
-      </div>
-      <span class="text-[0.6875rem] font-medium tracking-wide text-muted-foreground">{{ $t('competitions.label.live') }}</span>
+    <CardHeader class="flex flex-row items-center gap-2 px-4 py-3">
+      <Megaphone class="size-4 text-primary" aria-hidden="true" />
+      <CardTitle id="competition-broadcast-title">{{ $t('competitions.label.competitionFeed') }}</CardTitle>
     </CardHeader>
 
     <CardContent v-if="loading" class="flex flex-col gap-3 px-4 pb-4">
@@ -32,7 +29,6 @@ const { Megaphone, items, loading, loadingMore, hasMore, historyError, error, br
     </CardContent>
     <CardContent v-else-if="!items.length && !hasMore" class="px-4 pb-8 pt-5 text-center">
       <p class="text-sm text-muted-foreground">{{ $t('competitions.competitionBroadcast.description.thereMatchReportYet') }}</p>
-      <p class="mt-1 text-xs text-muted-foreground/80">{{ $t(emptyDescriptionKey) }}</p>
     </CardContent>
     <ScrollSurface axis="y"
       v-else
