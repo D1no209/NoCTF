@@ -61,7 +61,6 @@ const { adminUserPath, adminTeamPath, adminAuditSubjectPath, Download, platformA
         :item-count="items.length"
         :has-more="hasMore"
         empty-title-key="administration.label.matchingAuditRecord"
-        empty-description-key="administration.platformAudit.description.adjustTypeTimeRange"
         :skeleton-count="6"
         skeleton-class="h-10 w-full"
         @load-more="loadMore"

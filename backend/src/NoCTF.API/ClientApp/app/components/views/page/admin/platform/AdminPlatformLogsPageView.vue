@@ -81,7 +81,6 @@ const { Download, Radio, levelLabel, serviceLabel, levelOrdinal, minimumLevel, s
       :item-count="items.length"
       :has-more="hasMore"
       empty-title-key="administration.label.matchingLogs"
-      empty-description-key="administration.platformLogs.description.adjustLevelTimeRange"
       @load-more="loadMore"
     >
       <template #header>

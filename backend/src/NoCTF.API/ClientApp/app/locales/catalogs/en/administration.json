@@ -297,8 +297,6 @@
   "administration.label.revokeToken": "revoke token",
   "administration.label.revokeTokens": "Revoke all tokens",
   "administration.label.debugging": "Debugging",
-  "administration.platformLogs.description.adjustLevelTimeRange": "Adjust level, time range or search keywords.",
-  "administration.platformAudit.description.adjustTypeTimeRange": "Adjust the type, time range, or filters.",
   "administration.platformUsers.label.adjustSearchFilters": "Adjust your search or filters.",
   "administration.definitionEditor.description.definitionModificationsTakeEffect": "Definition modifications will take effect on instances that are started/reset in the future, and existing running instances will not be affected.",
   "administration.label.activity": "Activity",

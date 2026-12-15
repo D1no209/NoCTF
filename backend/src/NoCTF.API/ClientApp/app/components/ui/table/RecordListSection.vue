@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { MessageKey } from '../../../locales/en'
 import { Alert, AlertDescription } from '../alert'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../empty'
+import { Empty, EmptyHeader, EmptyTitle } from '../empty'
 import AdminLoadMore from '../load-more/AdminLoadMore.vue'
 import { Skeleton } from '../skeleton'
 import Table from './Table.vue'
@@ -22,7 +22,6 @@ withDefaults(defineProps<{
   itemCount: number
   hasMore: boolean
   emptyTitleKey: MessageKey
-  emptyDescriptionKey: MessageKey
   skeletonCount?: number
   skeletonClass?: string
 }>(), {
@@ -46,7 +45,6 @@ const emit = defineEmits<{ loadMore: [] }>()
     <Empty v-else-if="!errorMessage && initialized && itemCount === 0" class="border border-dashed py-12">
       <EmptyHeader>
         <EmptyTitle>{{ $t(emptyTitleKey) }}</EmptyTitle>
-        <EmptyDescription>{{ $t(emptyDescriptionKey) }}</EmptyDescription>
       </EmptyHeader>
     </Empty>
 

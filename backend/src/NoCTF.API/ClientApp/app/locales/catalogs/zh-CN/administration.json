@@ -297,8 +297,6 @@
   "administration.label.revokeToken": "吊销令牌",
   "administration.label.revokeTokens": "吊销全部令牌",
   "administration.label.debugging": "调试",
-  "administration.platformLogs.description.adjustLevelTimeRange": "调整级别、时间范围或搜索关键字。",
-  "administration.platformAudit.description.adjustTypeTimeRange": "调整类型、时间范围或筛选条件。",
   "administration.platformUsers.label.adjustSearchFilters": "调整搜索或筛选条件。",
   "administration.definitionEditor.description.definitionModificationsTakeEffect": "定义修改对未来启动/重置的实例生效,已存在的运行实例不受影响。",
   "administration.label.activity": "动态",
