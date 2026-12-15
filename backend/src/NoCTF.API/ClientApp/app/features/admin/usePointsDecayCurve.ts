@@ -151,14 +151,15 @@ export function usePointsDecayCurve(props: Readonly<{ curve: PointsCurveValue }>
   }
 
   function onKeydown(event: KeyboardEvent) {
-    if (!preview.value || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+    if (!preview.value || !['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     event.preventDefault()
-    const current = hoveredCount.value ?? 1
+    hoverPointer.value = null
+    const current = preview.value.active.count
     if (event.key === 'Home') hoveredCount.value = 1
     else if (event.key === 'End') hoveredCount.value = preview.value.maxCount
     else hoveredCount.value = Math.min(
       preview.value.maxCount,
-      Math.max(1, current + (event.key === 'ArrowRight' ? 1 : -1)),
+      Math.max(1, current + (event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 1 : -1)),
     )
   }
 

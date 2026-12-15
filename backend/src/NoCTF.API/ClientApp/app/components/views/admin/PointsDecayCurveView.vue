@@ -18,9 +18,13 @@ const { width, height, inset, tooltipBox, preview, formatInteger, tooltipTransfo
       :ref="setSvgElementRef"
       class="h-72 w-full touch-none overflow-visible outline-none focus-visible:ring-2 focus-visible:ring-primary"
       :viewBox="`0 0 ${width} ${height}`"
-      role="img"
+      role="slider"
+      aria-valuemin="1"
+      :aria-valuemax="preview.maxCount"
+      :aria-valuenow="preview.active.count"
+      :aria-valuetext="$t('administration.pointsDecay.previewValue', { count: preview.active.count, points: formatInteger(preview.active.score) })"
       tabindex="0"
-      :aria-label="$t('administration.pointsDecay.description.scoreDecaysTeamsSolve')"
+      :aria-label="$t('administration.label.solvedTeams')"
       preserveAspectRatio="xMidYMid meet"
       @pointermove="onPointerMove"
       @pointerleave="onPointerLeave"
@@ -94,9 +98,6 @@ const { width, height, inset, tooltipBox, preview, formatInteger, tooltipTransfo
         <text x="11" y="38" class="fill-popover-foreground text-[14px] font-mono font-semibold tabular-nums">{{ formatInteger(preview.active.score) }} {{ $t('common.label.pts.scoreTrendChart') }}</text>
       </g>
     </svg>
-    <p class="mt-1 text-xs text-muted-foreground">
-      {{ $t('administration.pointsDecay.description.hoverCurveInspectRounded') }}
-    </p>
   </figure>
   <div v-else-if="curve.decayMode === 'Custom'" class="border border-dashed border-border bg-muted/20 px-4 py-3 text-xs text-muted-foreground">
     {{ $t('administration.pointsDecay.description.serverValidatesEveryPoint') }}
