@@ -3,7 +3,7 @@ import { toRefs } from 'vue'
 import type { CompetitionOverviewViewState } from '~/features/competitions/useCompetitionOverview'
 
 const viewProps = defineProps<{ state: CompetitionOverviewViewState }>()
-const { ArrowRight, Box, CalendarRange, Clock, EyeOff, FileText, KeyRound, LogIn, Settings, ShieldCheck, Trophy, UserPlus, Users, posterUrl, detailError, refreshCompetition, competitionId, isLoggedIn, canManageCompetition, managementOnly, spectatorPath, competition, myTeam, teamLoaded, teamLoadError, loadMyTeam, approvedTeamCount, selectableTracks, tracksLoaded, trackLoadError, loadRegistrationOptions, countdown, practiceOpen, canParticipate, entryPath, teamRegistrationOpen, tracksEnabled, createOpen, createName, createTrackKey, createPending, createValidationError, selectedCreateTrack, submitCreate, joinOpen, joinToken, joinPending, joinValidationError, submitJoin, isCaptain, requiresManualReview, registrationOpen, registrationInvitationCode, registrationPending, registrationError, registrationTrack, canSubmitRegistration, registrationValid, openRegistration, setRegistrationOpen, submitRegistration, LifecycleBadge } = toRefs(viewProps.state)
+const { ArrowRight, Box, CalendarRange, Clock, EyeOff, KeyRound, LogIn, Settings, ShieldCheck, Trophy, UserPlus, Users, posterUrl, detailError, refreshCompetition, competitionId, isLoggedIn, canManageCompetition, managementOnly, spectatorPath, competition, myTeam, teamLoaded, teamLoadError, loadMyTeam, approvedTeamCount, selectableTracks, tracksLoaded, trackLoadError, loadRegistrationOptions, countdown, practiceOpen, canParticipate, entryPath, teamRegistrationOpen, tracksEnabled, createOpen, createName, createTrackKey, createPending, createValidationError, selectedCreateTrack, submitCreate, joinOpen, joinToken, joinPending, joinValidationError, submitJoin, isCaptain, requiresManualReview, registrationOpen, registrationInvitationCode, registrationPending, registrationError, registrationTrack, canSubmitRegistration, registrationValid, openRegistration, setRegistrationOpen, submitRegistration, LifecycleBadge } = toRefs(viewProps.state)
 </script>
 
 <template>
@@ -317,24 +317,19 @@ const { ArrowRight, Box, CalendarRange, Clock, EyeOff, FileText, KeyRound, LogIn
           </AlertDescription>
         </Alert>
         <Alert v-else-if="myTeam && myTeam.registrationStatus === 'Rejected'" variant="destructive">
-          <AlertDescription>
-            {{ $t('competitions.registration.teamPrefix') }}{{ myTeam.name }}{{ $t('competitions.registration.rejectedSuffix') }}{{ isCaptain ? $t('competitions.competitionOverview.description.modifyInformationMyTeam') : '' }}。
+          <AlertDescription class="flex flex-wrap items-center justify-between gap-2">
+            <span>{{ $t('competitions.registration.rejectedTeam', { team: myTeam.name ?? '-' }) }}</span>
+            <Button v-if="isCaptain" as-child variant="outline" size="sm">
+              <NuxtLink :to="`/competitions/${competitionId}/my/team`">{{ $t('competitions.label.myTeam') }}</NuxtLink>
+            </Button>
           </AlertDescription>
         </Alert>
         <Alert v-else-if="myTeam?.isBanned" variant="destructive">
           <AlertDescription>{{ $t('competitions.competitionOverview.description.teamBannedContactOrganizers', { team: myTeam.name ?? '-' }) }}</AlertDescription>
         </Alert>
 
-        <!-- 竞赛介绍 -->
-        <section class="border-t px-6 py-6 sm:px-8" :aria-label="$t('competitions.label.competitionIntroduction')">
-          <header class="mb-4">
-            <h3 class="flex items-center gap-2 text-base font-semibold">
-              <FileText class="size-4" /> {{ $t('competitions.label.competitionIntroduction') }} </h3>
-          </header>
-          <div>
-            <MarkdownContent v-if="competition.description" :source="competition.description" />
-            <p v-else class="text-sm text-muted-foreground">{{ $t('competitions.competitionOverview.description.organizersYetFilledOut') }}</p>
-          </div>
+        <section v-if="competition.description" class="border-t px-6 py-6 sm:px-8" :aria-label="$t('competitions.label.competitionIntroduction')">
+          <MarkdownContent :source="competition.description" />
         </section>
       </div>
   </ScrollDock>

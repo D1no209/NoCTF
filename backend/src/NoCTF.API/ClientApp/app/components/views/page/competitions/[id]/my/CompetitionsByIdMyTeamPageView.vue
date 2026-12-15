@@ -18,7 +18,6 @@ const { Copy, RefreshCw, maximumAppealStatementLength, minimumAppealStatementLen
     <Empty v-else-if="!team" class="border py-12">
       <EmptyHeader>
         <EmptyTitle>{{ $t('competitions.competitionsBy.description.joinedTeamCompetitionYet') }}</EmptyTitle>
-        <EmptyDescription>{{ $t('competitions.competitionsBy.description.returnOverviewPageCreate') }}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button as-child>
@@ -41,14 +40,14 @@ const { Copy, RefreshCw, maximumAppealStatementLength, minimumAppealStatementLen
             >
               {{ teamRegistrationStatusLabel(team.registrationStatus) }}
             </Badge>
-            <Badge variant="outline" class="whitespace-normal text-left [overflow-wrap:anywhere]">{{ team.trackName ?? team.trackKey }}</Badge>
+            <Badge v-if="tracksEnabled && (team.trackName || team.trackKey)" variant="outline" class="whitespace-normal text-left [overflow-wrap:anywhere]">{{ team.trackName || team.trackKey }}</Badge>
             <Badge v-if="team.isLocked" variant="outline">{{ $t('competitions.label.locked') }}</Badge>
             <Badge v-if="team.isBanned" variant="destructive">{{ $t('common.label.banned') }}</Badge>
           </div>
           <CardDescription>{{ $t('competitions.label.registered', { time: formatDateTime(team.registeredAt) }) }}</CardDescription>
         </CardHeader>
-        <CardContent class="flex flex-col gap-3">
-          <Alert v-if="team.registrationStatus === 'Pending'">
+        <CardContent v-if="team.registrationStatus === 'Pending'">
+          <Alert>
             <AlertDescription>{{ $t('competitions.competitionsBy.validation.pendingTeamFormat') }}</AlertDescription>
           </Alert>
         </CardContent>

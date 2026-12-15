@@ -10,7 +10,6 @@ const { EyeOff, loading, options, selectedId, group, counts, showDeleted, setGro
   <ChoiceSidebar :items="options" :model-value="selectedId" :loading="loading" :label="$t('competitionBrowser.list')" :loading-label="$t('competitions.label.loadingRecentCompetitions')" :empty-label="$t('competitionBrowser.emptyGroup')" controls="competition-browser-detail" @update:model-value="select">
     <template #header>
     <header class="flex flex-col gap-3">
-      <h2 class="text-base font-semibold">{{ $t('competitionBrowser.list') }}</h2>
       <ToggleGroup type="single" orientation="horizontal" :model-value="group" :disabled="loading" class="competition-status-switch" :aria-label="$t('competitionBrowser.group')" @update:model-value="setGroup">
         <ToggleGroupItem value="running">{{ $t('competitions.label.running', { count: counts.running }) }}</ToggleGroupItem>
         <ToggleGroupItem value="upcoming">{{ $t('competitions.label.upcoming', { count: counts.upcoming }) }}</ToggleGroupItem>
