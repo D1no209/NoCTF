@@ -113,3 +113,27 @@ test('staff catalogs do not probe participant sessions', async () => {
   }
   finally { f.dispose() }
 })
+
+test('activity summaries distinguish an unavailable paper, a zero score and a voided attempt', async () => {
+  const app = await fixture(async () => ({ data: { canAnswer: false, canIssue: false } }))
+  try {
+    await app.state.load()
+    await settle()
+    const practice = { ...activity, attemptLimit: null }
+    app.state.openSummary(practice)
+    expect(app.state.summaryAction(practice)).toBe('theory.details')
+    expect(app.state.summary.value.attemptLimit).toBeNull()
+    expect(app.state.summary.value.score).toBeNull()
+    app.state.sessions.value.activity = {
+      session: { state: 1, score: 0 }, issuedCount: 1,
+      effectiveScore: { hasSubmission: true, points: 0 },
+    }
+    expect(app.state.summaryAction(practice)).toBe('theory.viewResult')
+    expect(app.state.summary.value.score).toBe(0)
+    expect(app.state.summary.value.effectiveScore).toBe(0)
+    app.state.sessions.value.activity = { session: { state: 2 }, issuedCount: 1, effectiveScore: { hasSubmission: false, points: 0 } }
+    expect(app.state.summary.value.voided).toBe(true)
+    expect(app.state.summary.value.score).toBeNull()
+    expect(app.state.summary.value.effectiveScore).toBeNull()
+  } finally { app.dispose() }
+})

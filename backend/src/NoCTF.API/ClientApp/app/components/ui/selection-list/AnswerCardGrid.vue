@@ -1,4 +1,5 @@
-<script setup lang="ts" generic="T extends { value: string; number: number; answered: boolean; active: boolean; label: string }">
+<script setup lang="ts" generic="T extends { value: string; number: number; answered: boolean; active: boolean; marked?: boolean; label: string }">
+import { Bookmark } from '@lucide/vue'
 import { RovingFocusGroup, RovingFocusItem } from 'reka-ui'
 import { cn } from '~/lib/utils'
 import { Button } from '../button'
@@ -27,13 +28,16 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
         data-slot="answer-card-grid-item"
         :data-answered="item.answered ? 'true' : undefined"
         :class="cn(
-          'size-9 rounded-[10px] font-mono text-sm tabular-nums',
+          'relative size-9 rounded-[10px] font-mono text-sm tabular-nums',
           !item.answered && 'bg-muted/40 text-foreground/80',
           item.answered && 'bg-primary/40 text-foreground',
           item.active && 'shadow-[0_0_0_2px_var(--primary)]',
         )"
         @click="emit('update:modelValue', item.value)"
-      >{{ item.number }}</Button>
+      >
+        {{ item.number }}
+        <Bookmark v-if="item.marked" aria-hidden="true" class="absolute top-0 right-0.5 size-3 fill-current text-primary" />
+      </Button>
     </RovingFocusItem>
   </RovingFocusGroup>
 </template>

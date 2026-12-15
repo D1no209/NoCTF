@@ -110,10 +110,16 @@ test('the answer page refreshes assets after switching to an identical paper and
   try {
     await state.load(); await new Promise(resolve => setTimeout(resolve, 0))
     expect(f.assets.assets.value).toEqual({})
+    state.mark()
+    expect(state.answerItems.value[0]?.marked).toBe(true)
+    expect(state.answerItems.value[0]?.label).toContain('theory.marked')
     await state.load(); await new Promise(resolve => setTimeout(resolve, 0))
     expect(f.assets.assets.value[key]).toBeDefined()
+    expect(state.answerItems.value[0]?.marked).toBe(true)
     id = 'second'
     await state.load(); await new Promise(resolve => setTimeout(resolve, 0))
+    expect(state.answerItems.value[0]?.marked).toBe(false)
+    expect(state.answerItems.value[0]?.label).not.toContain('theory.marked')
     expect(downloads).toEqual(['first', 'first', 'second'])
     expect(f.assets.assets.value[key]).toBeDefined()
   }

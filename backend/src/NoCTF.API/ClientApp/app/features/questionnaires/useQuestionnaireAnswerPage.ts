@@ -32,12 +32,16 @@ export function useQuestionnaireAnswerPage() {
   const answered = computed(() => questions.value.filter(question => question.id && (drafts[question.id]?.selected.length ?? 0) > 0).length)
   const answerItems = computed(() => questions.value.map((question, index) => {
     const isAnswered = Boolean(question.id && (drafts[question.id]?.selected.length ?? 0) > 0)
+    const marked = Boolean(question.id && marks.has(question.id))
+    const labels = [t('theory.questionNumber', { number: index + 1 }), t(isAnswered ? 'theory.answered' : 'theory.unanswered')]
+    if (marked) labels.push(t('theory.marked'))
     return {
       value: String(index),
       number: index + 1,
       answered: isAnswered,
       active: index === current.value,
-      label: `${t('theory.questionNumber', { number: index + 1 })} · ${isAnswered ? t('theory.answered') : t('theory.unanswered')}${question.id && marks.has(question.id) ? ' ⚑' : ''}`,
+      marked,
+      label: labels.join(' · '),
     }
   }))
   const remaining = computed(() => {

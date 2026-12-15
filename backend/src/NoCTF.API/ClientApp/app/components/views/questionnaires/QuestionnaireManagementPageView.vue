@@ -12,7 +12,16 @@ const { state } = toRefs(props)
     <Tabs v-else v-model="state.tab"><TabsList><TabsTrigger value="settings">{{ $t('theory.settings') }}</TabsTrigger><TabsTrigger value="monitor" :disabled="!state.activityId">{{ $t('theory.monitor') }}</TabsTrigger><TabsTrigger v-if="state.management?.canJudge" value="audit" :disabled="!state.activityId">{{ $t('theory.audit') }}</TabsTrigger></TabsList>
       <TabsContent value="settings"><Card><CardContent class="flex flex-col gap-6 pt-6"><UiForm validation="feature" @submit="state.save"><FieldGroup class="grid gap-5 md:grid-cols-2">
         <Field><FieldLabel for="theory-activity-name">{{ $t('theory.title') }}</FieldLabel><Input id="theory-activity-name" v-model="state.form.name" :disabled="!state.editable || state.busy" /></Field>
-        <Field><FieldLabel>{{ $t('theory.kind') }}</FieldLabel><Select v-model="state.form.kind" :disabled="!state.editable || state.busy"><SelectTrigger :aria-label="$t('theory.kind')"><SelectValue /></SelectTrigger><SelectContent><SelectGroup><SelectItem value="0">{{ $t('theory.practice') }}</SelectItem><SelectItem value="1">{{ $t('theory.examination') }}</SelectItem></SelectGroup></SelectContent></Select></Field>
+        <Field>
+          <FieldLabel for="theory-activity-kind">{{ $t('theory.activityType') }}</FieldLabel>
+          <Select v-model="state.form.kind" :disabled="!state.editable || state.busy">
+            <SelectTrigger id="theory-activity-kind"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectGroup>
+              <SelectItem value="0">{{ $t('theory.practice') }}</SelectItem>
+              <SelectItem value="1">{{ $t('theory.examination') }}</SelectItem>
+            </SelectGroup></SelectContent>
+          </Select>
+        </Field>
         <Field><FieldLabel for="theory-opens">{{ $t('theory.openAt') }}</FieldLabel><DateTimePicker id="theory-opens" v-model="state.form.opensAt" :disabled="!state.editable || state.busy" /><FieldDescription>{{ $t('theory.timeZone') }}</FieldDescription></Field>
         <Field><FieldLabel for="theory-closes">{{ $t('theory.closeAt') }}</FieldLabel><DateTimePicker id="theory-closes" v-model="state.form.closesAt" :disabled="!state.editable || state.busy" /></Field>
         <Field><FieldLabel for="theory-duration">{{ $t('theory.duration') }}</FieldLabel><NumberInput id="theory-duration" v-model="state.form.duration" :min="1" :disabled="!state.editable || state.busy" /></Field>

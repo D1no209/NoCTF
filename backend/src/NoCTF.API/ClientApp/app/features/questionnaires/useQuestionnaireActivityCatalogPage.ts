@@ -9,13 +9,17 @@ export function useQuestionnaireActivityCatalogPage() {
   const staff = computed(() => route.path.startsWith('/admin/'))
   const rows = ref<Activity[]>([]), search = ref(''), page = ref(1), limit = ref(20), total = ref(0)
   const loading = ref(false), error = ref<UiMessage | null>(null)
-  /** 探测到的每题会话,用于不可作答时的摘要弹窗。 */
+  /** 每个活动独立加载个人答卷状态。 */
   const sessions = ref<Record<string, SessionView>>({})
   const sessionErrors = ref<Record<string, UiMessage>>({})
   const sessionRequests = new Map<string, number>()
   const summaryOpen = ref(false)
   const summaryActivity = ref<Activity | null>(null)
-  /** 摘要弹窗的展示值(分钟换算、缺省值与作答次数)属于功能层转换。 */
+  function summaryAction(activity: Activity) {
+    const session = activity.id ? sessions.value[activity.id] : undefined
+    return session?.session?.state === 1 || session?.effectiveScore?.hasSubmission
+      ? 'theory.viewResult' : 'theory.details'
+  }
   const summary = computed(() => {
     const activity = summaryActivity.value
     const id = activity?.id
@@ -24,9 +28,12 @@ export function useQuestionnaireActivityCatalogPage() {
       questionCount: activity?.questionCount ?? 0,
       maximumSessionPoints: activity?.maximumSessionPoints ?? 0,
       minutes: Math.round((activity?.durationSeconds ?? 0) / 60),
-      score: session?.session?.score ?? 0,
-      attemptUsed: id ? session?.issuedCount ?? 0 : 0,
-      attemptLimit: activity?.attemptLimit ?? 1,
+      paused: session?.deadline?.paused === true,
+      voided: session?.session?.state === 2,
+      score: session?.session?.state === 1 ? session.session.score : null,
+      effectiveScore: session?.effectiveScore?.hasSubmission ? session.effectiveScore.points : null,
+      attemptUsed: session?.issuedCount ?? 0,
+      attemptLimit: activity?.attemptLimit,
     }
   })
   function openSummary(activity: Activity) { summaryActivity.value = activity; summaryOpen.value = true }
@@ -73,6 +80,7 @@ export function useQuestionnaireActivityCatalogPage() {
   watch(search, () => { clearTimeout(timer); timer = setTimeout(() => setPage(1), 250) })
   onMounted(load); onBeforeUnmount(() => { epoch++; sessionRequests.clear(); clearTimeout(timer) })
   return { staff, rows, sessions, sessionErrors, retrySession: loadSession, summaryOpen, summaryActivity, summary, openSummary, closeSummary, search, page, limit, total, loading, error, canOrganize, open, load, setPage, setLimit, activityStateLabel, scoringLabel,
+    summaryAction,
     pageCount: computed(() => Math.max(1, Math.ceil(total.value / limit.value))),
     create: () => router.push('/admin/questionnaires/activities/new'), manage: () => router.push('/admin/questionnaires/activities'),
     participate: () => router.push('/questionnaires') }
