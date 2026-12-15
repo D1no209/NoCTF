@@ -15,17 +15,13 @@ const { Upload, information, loading, loadError, name, description, publicBaseUr
     <Skeleton v-if="loading" class="h-[34rem] w-full" />
 
     <Card v-else>
-      <CardHeader>
-        <CardTitle><h2 id="platform-identity-configuration">{{ $t('administration.label.platformConfiguration') }}</h2></CardTitle>
-      </CardHeader>
       <CardContent class="flex flex-col gap-6">
-        <section class="flex flex-col gap-4" aria-labelledby="platform-runtime-information">
-          <h3 id="platform-runtime-information" class="font-semibold">{{ $t('administration.label.platformInformation') }}</h3>
+        <section id="platform-runtime-information" class="flex flex-wrap items-center justify-between gap-4" aria-labelledby="platform-section-title">
           <div class="flex items-center gap-2">
             <span class="text-sm text-muted-foreground">{{ $t('administration.label.version') }}</span>
             <Badge variant="secondary" class="font-mono">{{ information?.version ?? '-' }}</Badge>
           </div>
-          <div class="flex flex-col gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm text-muted-foreground">{{ $t('administration.label.contributor') }}</span>
             <div v-if="information?.contributors?.length" class="flex flex-wrap gap-2">
               <Avatar v-for="contributor in information.contributors" :key="contributor.id" class="size-8">
@@ -39,7 +35,8 @@ const { Upload, information, loading, loadError, name, description, publicBaseUr
 
         <Separator />
 
-        <section aria-labelledby="platform-identity-configuration">
+        <section class="flex flex-col gap-4" aria-labelledby="platform-identity-configuration">
+          <h2 id="platform-identity-configuration" class="font-semibold">{{ $t('administration.label.platformConfiguration') }}</h2>
           <UiForm @submit.prevent="save">
             <FieldGroup>
               <Field>

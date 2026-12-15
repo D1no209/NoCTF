@@ -16,9 +16,6 @@ const { Plus, RotateCw, FlaskConical, MfaPlatformSettings, configuration, loadin
     </template>
     <template v-else-if="configuration">
       <Card>
-        <CardHeader>
-          <CardTitle><h2>{{ $t('sso.authenticationSettings') }}</h2></CardTitle>
-        </CardHeader>
         <CardContent>
           <UiForm class="flex flex-col gap-5" @submit.prevent="saveGlobal">
             <FieldGroup>

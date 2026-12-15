@@ -32,10 +32,14 @@ export function useAdminPlatformPage() {
     },
   ])
 
+  const sectionTitle = computed(() => navGroups.value
+    .flatMap(group => group.items)
+    .find(item => item.to === activePath.value)?.label ?? translate('common.label.platformAdmin'))
   const AppWorkspaceNav = markRaw(AppWorkspaceNavComponent)
 
   return {
       navGroups,
+      sectionTitle,
       activePath,
       AppWorkspaceNav
     }

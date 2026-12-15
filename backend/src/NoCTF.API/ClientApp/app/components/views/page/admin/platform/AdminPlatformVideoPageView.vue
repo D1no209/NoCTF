@@ -10,7 +10,6 @@ const { loading, saving, error, rules, draft, dirty, valid, load, save } = toRef
     <Alert v-if="error" variant="destructive"><AlertDescription>{{ $message(error) }}</AlertDescription></Alert>
     <Skeleton v-if="loading" class="h-96 w-full" />
     <Card v-else>
-      <CardHeader><CardTitle>{{ $t('liveSolo.videoConfiguration.title') }}</CardTitle><CardDescription>{{ $t('liveSolo.videoConfiguration.ratio') }}</CardDescription></CardHeader>
       <CardContent>
         <UiForm validation="feature" @submit.prevent="save">
           <FieldGroup>
@@ -20,6 +19,7 @@ const { loading, saving, error, rules, draft, dirty, valid, load, save } = toRef
               <Field><FieldLabel for="video-fps">{{ $t('liveSolo.videoConfiguration.fps') }}</FieldLabel><NullableNumberInput id="video-fps" v-model="draft.fps" :min="rules?.minimumFramesPerSecond" :max="rules?.maximumFramesPerSecond" :disabled="saving" /></Field>
               <Field><FieldLabel for="video-bitrate">{{ $t('liveSolo.videoConfiguration.bitrate') }}</FieldLabel><NullableNumberInput id="video-bitrate" v-model="draft.kilobitsPerSecond" :disabled="saving" /></Field>
             </div>
+            <FieldDescription>{{ $t('liveSolo.videoConfiguration.ratio') }}</FieldDescription>
             <FieldError v-if="dirty && !valid">{{ $t('liveSolo.videoConfiguration.invalid') }}</FieldError>
             <p class="text-sm text-muted-foreground">{{ $t('liveSolo.videoConfiguration.activation') }}</p>
             <p class="text-sm text-muted-foreground">{{ $t('liveSolo.videoConfiguration.programme') }}</p>
