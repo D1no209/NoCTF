@@ -449,7 +449,7 @@
   "liveSolo.judge.noStreaming": "双方锁定名单并确认准备、题目环境就绪后，即可开始对局。",
   "liveSolo.bank.blank": "创建空白模板",
   "liveSolo.bank.copy": "复制题库模板",
-  "liveSolo.bank.copyHelp": "创建拥有来源能力的独立题库模板，复制定义、附件关联及适用 Flag，并校验来源材料权限。副本可以部署到能力兼容的比赛。",
+  "liveSolo.bank.createCopy": "创建副本",
   "liveSolo.bank.unsupported": "来源必须包含有效的能力定义和服务引用。",
   "liveSolo.bank.allocation": "共享容器将转换为每队独立环境。",
   "liveSolo.pool.title": "本场题目池",

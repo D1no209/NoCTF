@@ -10,10 +10,9 @@ const { discardOpen, setDiscardOpen, discardAndClose } = toRefs(viewProps.state)
 
 <template>
   <Dialog :open="open" @update:open="setOpen">
-    <DialogContent class="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+    <DialogContent :aria-describedby="undefined" class="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
       <DialogHeader class="shrink-0 border-b px-6 py-5 pr-14">
         <DialogTitle>{{ $t('administration.challengeTemplate.label.createNewQuestionTemplate') }}</DialogTitle>
-        <DialogDescription>{{ $t('administration.challengeTemplate.description.optionalConfigureLaterCreation') }}</DialogDescription>
       </DialogHeader>
 
       <div class="px-6 pt-4"><Tabs :model-value="variant" @update:model-value="setVariant"><TabsList><TabsTrigger value="blank">{{ $t('liveSolo.bank.blank') }}</TabsTrigger><TabsTrigger value="copy">{{ $t('liveSolo.bank.copy') }}</TabsTrigger></TabsList></Tabs></div>
@@ -21,7 +20,6 @@ const { discardOpen, setDiscardOpen, discardAndClose } = toRefs(viewProps.state)
         <Alert v-if="saveErrors.length" variant="destructive" class="mx-6 mt-5 shrink-0">
           <AlertTitle>{{ $t('administration.challengesBy.description.unableSaveChallengeTemplate') }}</AlertTitle>
           <AlertDescription class="flex flex-col gap-2">
-            <span>{{ $t('administration.challengeTemplate.description.correctFollowingIssuesTry') }}</span>
             <ul class="list-disc pl-5">
               <li v-for="(message, index) in saveErrors" :key="index">{{ $message(message) }}</li>
             </ul>
@@ -32,9 +30,9 @@ const { discardOpen, setDiscardOpen, discardAndClose } = toRefs(viewProps.state)
               <FieldGroup>
                 <Field :data-invalid="titleInvalid || undefined">
                   <FieldLabel for="create-template-title">{{ $t('common.label.title') }}</FieldLabel>
-                  <Input id="create-template-title" v-model="title" required maxlength="160" :aria-invalid="titleInvalid || undefined" :placeholder="$t('administration.challengeTemplate.description.exampleGettingStartedWeb')" />
+                  <Input id="create-template-title" v-model="title" required maxlength="160" :aria-invalid="titleInvalid || undefined" />
                 </Field>
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid gap-4 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                   <Field>
                     <FieldLabel for="create-template-visibility">{{ $t('administration.label.visibility') }}</FieldLabel>
                     <Select v-model="visibility">
@@ -45,16 +43,16 @@ const { discardOpen, setDiscardOpen, discardAndClose } = toRefs(viewProps.state)
                       </SelectGroup></SelectContent>
                     </Select>
                   </Field>
+                  <Field :data-invalid="directionInvalid || undefined">
+                    <FieldLabel for="create-template-direction">{{ $t('administration.label.category') }}</FieldLabel>
+                    <Select v-model="direction">
+                      <SelectTrigger id="create-template-direction" class="w-full" :aria-invalid="directionInvalid || undefined"><SelectValue /></SelectTrigger>
+                      <SelectContent><SelectGroup>
+                        <SelectItem v-for="option in directionOptions" :key="option" :value="option">{{ directionLabel(option) }}</SelectItem>
+                      </SelectGroup></SelectContent>
+                    </Select>
+                  </Field>
                 </div>
-                <Field :data-invalid="directionInvalid || undefined">
-                  <FieldLabel for="create-template-direction">{{ $t('administration.label.category') }}</FieldLabel>
-                  <Select v-model="direction">
-                    <SelectTrigger id="create-template-direction" class="w-full" :aria-invalid="directionInvalid || undefined"><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectGroup>
-                      <SelectItem v-for="option in directionOptions" :key="option" :value="option">{{ directionLabel(option) }}</SelectItem>
-                    </SelectGroup></SelectContent>
-                  </Select>
-                </Field>
                 <Field>
                   <FieldLabel for="create-template-description">{{ $t('administration.label.question') }}</FieldLabel>
                   <Textarea id="create-template-description" v-model="description" rows="6" :placeholder="$t('administration.label.titleDescriptionSupportsMarkdown')" />
@@ -64,7 +62,7 @@ const { discardOpen, setDiscardOpen, discardAndClose } = toRefs(viewProps.state)
           </ScrollSurface>
 
         <ScrollSurface v-if="variant === 'copy'" class="min-h-0 flex-1 px-6 py-5">
-          <div class="flex flex-col gap-4"><p class="text-sm text-muted-foreground">{{ $t('liveSolo.bank.copyHelp') }}</p>
+          <div class="flex flex-col gap-4">
             <div class="flex gap-2"><Input v-model="sourceKeyword" :aria-label="$t('liveSolo.groups.searchTemplate')" :placeholder="$t('liveSolo.groups.searchTemplate')" @keydown.enter.prevent="searchSources" /><Button type="button" variant="outline" :disabled="sourceLoading" @click="searchSources">{{ $t('liveSolo.groups.findTemplates') }}</Button></div>
             <ChoicePicker :model-value="sourceId" :items="sourceOptions" :disabled="sourceLoading || pending" :label="$t('liveSolo.groups.selectTemplate')" :search-label="$t('liveSolo.groups.searchTemplate')" :empty-label="$t('liveSolo.groups.noTemplate')" @update:model-value="selectSource" />
             <OffsetPagination :page="sourcePage" :page-count="sourcePageCount" :total="sourceTotal" :limit="sourceLimit" :loading="sourceLoading" @update:page="sourcePageChange" @update:limit="sourceLimitChange" />
@@ -78,7 +76,7 @@ const { discardOpen, setDiscardOpen, discardAndClose } = toRefs(viewProps.state)
         <DialogFooter class="shrink-0 border-t px-6 py-4">
           <Button type="button" variant="outline" :disabled="pending" @click="setOpen(false)">{{ $t('common.action.cancel') }}</Button>
           <Button type="submit" :disabled="pending || variant === 'copy' && (!source || !copySupported)">
-            <Spinner v-if="pending" data-icon="inline-start" />{{ $t('administration.label.createTemplate') }}
+            <Spinner v-if="pending" data-icon="inline-start" />{{ $t(variant === 'copy' ? 'liveSolo.bank.createCopy' : 'administration.label.createTemplate') }}
           </Button>
         </DialogFooter>
       </UiForm>

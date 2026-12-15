@@ -449,7 +449,7 @@
   "liveSolo.judge.noStreaming": "Start after both teams lock their rosters, confirm readiness, and the challenge environment is ready.",
   "liveSolo.bank.blank": "Blank template",
   "liveSolo.bank.copy": "Copy a template",
-  "liveSolo.bank.copyHelp": "Creates an independent question-bank template with the source capabilities. Definitions, attachment associations and eligible Flags retain their source permissions. The copy can be deployed to compatible competitions.",
+  "liveSolo.bank.createCopy": "Create a copy",
   "liveSolo.bank.unsupported": "The source must contain valid capability definitions and service references.",
   "liveSolo.bank.allocation": "Shared containers will be converted to independent environments for each team.",
   "liveSolo.pool.title": "Competition question pool",
