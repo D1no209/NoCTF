@@ -3,20 +3,26 @@ import { toRefs } from 'vue'
 import type { AvatarCropDialogViewState } from '~/features/account/useAvatarCropDialog'
 
 const viewProps = defineProps<{ state: AvatarCropDialogViewState }>()
-const { RotateCcw, RotateCw, Scan, profileCover, cropWidth, cropHeight, emit, sourceImage, loadError, dragging, encoding, zoomPercent, resetCrop, rotate, handleWheel, startDrag, continueDrag, finishDrag, createCroppedFile, setPreviewFrameRef, setPreviewRef, open, saving } = toRefs(viewProps.state)
+const { ZoomIn, ZoomOut, RotateCcw, RotateCw, Scan } = toRefs(viewProps.state)
+const {
+  profileCover, cropWidth, cropHeight,
+  emit, sourceImage, loadError, dragging, encoding, zoomPercent, resetCrop, rotate,
+  zoomIn, zoomOut, canZoomIn, canZoomOut, moveWithKeyboard, handleWheel, startDrag,
+  continueDrag, finishDrag, createCroppedFile, setPreviewFrameRef, setPreviewRef, open, saving,
+} = toRefs(viewProps.state)
 </script>
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent :class="profileCover ? 'sm:max-w-[900px]' : 'sm:max-w-[760px]'" :data-profile-cover-crop="profileCover || undefined">
+    <DialogContent class="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto]" :class="profileCover ? 'sm:max-w-[800px]' : 'sm:max-w-[440px]'" :data-profile-cover-crop="profileCover || undefined">
       <DialogHeader>
         <DialogTitle>{{ profileCover ? $t('profile.cropCover') : $t('account.label.cropAvatar') }}</DialogTitle>
-        <DialogDescription>
+        <DialogDescription class="sr-only">
           {{ profileCover ? $t('profile.coverCropDescription') : $t('account.avatarCrop.description.dragPictureAdjustPosition') }}
         </DialogDescription>
       </DialogHeader>
 
-      <div class="grid gap-5" :class="profileCover ? '' : 'md:grid-cols-[minmax(0,360px)_minmax(0,1fr)]'">
+      <ScrollSurface axis="y" class="min-h-0 min-w-0 overflow-y-auto p-1">
         <div
           :ref="setPreviewFrameRef"
           class="relative mx-auto w-full touch-none select-none overflow-hidden rounded-lg border bg-muted outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
@@ -26,6 +32,8 @@ const { RotateCcw, RotateCw, Scan, profileCover, cropWidth, cropHeight, emit, so
           ]"
           role="group"
           tabindex="0"
+          aria-keyshortcuts="ArrowUp ArrowRight ArrowDown ArrowLeft"
+          @keydown="moveWithKeyboard"
           :aria-label="profileCover ? $t('profile.coverCropPreview') : $t('account.label.avatarCropPreview')"
           @dragstart.prevent
           @wheel.prevent="handleWheel"
@@ -52,29 +60,19 @@ const { RotateCcw, RotateCw, Scan, profileCover, cropWidth, cropHeight, emit, so
           > {{ $t('account.accountPanel.validation.imageReadFormat') }} </div>
         </div>
 
-        <div class="flex min-w-0 flex-col gap-5">
-          <div class="rounded-lg border bg-muted/50 p-3 text-sm leading-6 text-muted-foreground"> {{ $t('account.avatarCrop.description.scrollWheelZoomsCentered') }} </div>
-          <div class="flex items-center justify-between border-b pb-3 text-sm">
-            <span class="text-muted-foreground">{{ $t('account.label.zoom') }}</span>
-            <span class="font-mono font-semibold tabular-nums">{{ zoomPercent }}%</span>
+        <div class="mx-auto mt-3 flex w-full flex-wrap items-center justify-between gap-2" :class="profileCover ? 'max-w-[720px]' : 'max-w-[360px]'">
+          <div role="group" :aria-label="$t('account.label.zoom')" class="flex items-center gap-1">
+            <Button type="button" variant="outline" size="icon" :disabled="!canZoomOut" :aria-label="$t('account.crop.zoomOut')" @click="zoomOut"><ZoomOut /></Button>
+            <output class="min-w-14 text-center font-mono text-sm tabular-nums">{{ zoomPercent }}%</output>
+            <Button type="button" variant="outline" size="icon" :disabled="!canZoomIn" :aria-label="$t('account.crop.zoomIn')" @click="zoomIn"><ZoomIn /></Button>
           </div>
-          <div class="flex flex-col gap-2">
-            <span class="text-sm font-medium">{{ $t('account.label.rotate') }}</span>
-            <div class="grid grid-cols-2 gap-2">
-              <Button variant="outline" type="button" @click="rotate(-90)">
-                <RotateCcw />
-                {{ $t('account.avatar.rotateCounterclockwise') }}
-              </Button>
-              <Button variant="outline" type="button" @click="rotate(90)">
-                <RotateCw />
-                {{ $t('account.avatar.rotateClockwise') }}
-              </Button>
-            </div>
+          <div role="group" :aria-label="$t('account.label.rotate')" class="flex items-center gap-1">
+            <Button variant="outline" type="button" size="icon" :aria-label="$t('account.avatar.rotateCounterclockwise')" @click="rotate(-90)"><RotateCcw /></Button>
+            <Button variant="outline" type="button" size="icon" :aria-label="$t('account.avatar.rotateClockwise')" @click="rotate(90)"><RotateCw /></Button>
           </div>
-          <Button variant="ghost" type="button" class="self-start" @click="resetCrop">
-            <Scan /> {{ $t('account.label.resetCropping') }} </Button>
+          <Button variant="ghost" type="button" size="icon" :aria-label="$t('account.label.resetCropping')" @click="resetCrop"><Scan /></Button>
         </div>
-      </div>
+      </ScrollSurface>
 
       <DialogFooter>
         <Button variant="outline" :disabled="saving || encoding" @click="emit('update:open', false)"> {{ $t('common.action.cancel') }} </Button>

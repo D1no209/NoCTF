@@ -1,9 +1,11 @@
 import { toRefs } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
-import { RotateCcw, RotateCw, Scan } from '@lucide/vue'
+import { RotateCcw, RotateCw, Scan, ZoomIn, ZoomOut } from '@lucide/vue'
 import type { AvatarCropState } from './avatar-crop'
 import {
   AVATAR_CROP_SIZE,
+  AVATAR_MAX_ZOOM,
+  AVATAR_MIN_ZOOM,
   AVATAR_OUTPUT_SIZE,
   clampImageCropState,
   drawImageCrop,
@@ -153,12 +155,10 @@ emit: { (event: "update:open", ...args: [value: boolean]): void; (event: "save",
     }
   }
 
-  function handleWheel(event: WheelEvent) {
+  function zoomAt(requestedZoom: number, point = { x: 0, y: 0 }) {
     const image = sourceImage.value
     if (!image)
       return
-    const point = cropPoint(event)
-    const requestedZoom = crop.zoom * Math.exp(-event.deltaY * 0.0015)
     assignCrop(zoomImageCropAtPoint(
       image.width,
       image.height,
@@ -168,6 +168,21 @@ emit: { (event: "update:open", ...args: [value: boolean]): void; (event: "save",
       point.x,
       point.y,
     ))
+  }
+
+  function handleWheel(event: WheelEvent) {
+    zoomAt(crop.zoom * Math.exp(-event.deltaY * 0.0015), cropPoint(event))
+  }
+
+  function moveWithKeyboard(event: KeyboardEvent) {
+    const image = sourceImage.value
+    if (!image || event.ctrlKey || event.metaKey || event.altKey) return
+    const step = event.shiftKey ? 10 : 1
+    const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0
+    const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0
+    if (!dx && !dy) return
+    event.preventDefault()
+    assignCrop(moveImageCrop(image.width, image.height, cropViewport.value, crop, dx, dy))
   }
 
   function startDrag(event: PointerEvent) {
@@ -269,6 +284,13 @@ emit: { (event: "update:open", ...args: [value: boolean]): void; (event: "save",
       dragging,
       encoding,
       zoomPercent,
+      ZoomIn,
+      ZoomOut,
+      zoomIn: () => zoomAt(crop.zoom + 0.1),
+      zoomOut: () => zoomAt(crop.zoom - 0.1),
+      canZoomIn: computed(() => !!sourceImage.value && crop.zoom < AVATAR_MAX_ZOOM),
+      canZoomOut: computed(() => !!sourceImage.value && crop.zoom > AVATAR_MIN_ZOOM),
+      moveWithKeyboard,
       resetCrop,
       rotate,
       handleWheel,
