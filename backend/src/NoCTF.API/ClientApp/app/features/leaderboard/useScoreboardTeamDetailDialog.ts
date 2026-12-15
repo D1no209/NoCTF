@@ -30,9 +30,8 @@ open: Ref<boolean>) {
 
   const usesCurrentScore = computed(() => props.mode === 'Ctf' || props.mode === 'Koh')
 
-  const scoreLabel = computed(() => translate(
-    usesCurrentScore.value ? translate("leaderboard.label.score") : translate("leaderboard.label.settledScore"),
-  ))
+  const scoreLabel = computed(() =>
+    usesCurrentScore.value ? translate("leaderboard.label.score") : translate("leaderboard.label.settledScore"))
 
   const memberContributionSlices = computed(() => scoreboardMemberContributionSlices(props.team))
 

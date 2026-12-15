@@ -8,10 +8,9 @@ const { ChartSpline, Flag, ShieldCheck, Target, Trophy, scoreboardRankingStateLa
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="flex max-h-[calc(100dvh-2rem)] flex-col overflow-clip p-0 sm:max-w-5xl">
+    <DialogContent class="flex max-h-[calc(100dvh-2rem)] flex-col overflow-clip p-0 sm:max-w-5xl" :aria-describedby="undefined">
       <DialogHeader class="shrink-0 border-b px-5 py-4 pr-12">
         <DialogTitle>{{ team?.teamName ?? $t('common.label.teamDetails') }}</DialogTitle>
-        <DialogDescription>{{ $t('leaderboard.scoreboardTeam.description.axisAggregatesEffectiveScores') }}</DialogDescription>
       </DialogHeader>
 
       <ScrollSurface as="div" v-if="team" class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-4 *:shrink-0 sm:p-5" data-testid="team-detail-scroll">
@@ -57,10 +56,7 @@ const { ChartSpline, Flag, ShieldCheck, Target, Trophy, scoreboardRankingStateLa
           <section class="rounded-xl border bg-muted/20 p-4" aria-labelledby="scoreboard-member-contribution-title">
             <div class="mb-2 flex items-center gap-2">
               <Trophy class="size-4 text-primary" aria-hidden="true" />
-              <div>
-                <h3 id="scoreboard-member-contribution-title" class="text-sm font-semibold">{{ $t('leaderboard.label.memberScoreContribution') }}</h3>
-                <p class="text-xs text-muted-foreground">{{ $t('leaderboard.scoreboardTeam.description.basedPositivePointsAttributable') }}</p>
-              </div>
+              <h3 id="scoreboard-member-contribution-title" class="text-sm font-semibold">{{ $t('leaderboard.label.memberScoreContribution') }}</h3>
             </div>
             <MiniChart v-if="memberContributionSlices.length" :option="memberContributionPieOption" height="260px" />
             <p v-else class="py-10 text-center text-sm text-muted-foreground">{{ $t('leaderboard.scoreboardTeam.label.memberAttributedScoreYet') }}</p>
@@ -73,16 +69,12 @@ const { ChartSpline, Flag, ShieldCheck, Target, Trophy, scoreboardRankingStateLa
                 </span>
               </li>
             </ul>
-            <p class="text-xs leading-5 text-muted-foreground">
-              {{ $t('leaderboard.scoreboardTeam.description.automatedSettlementHistoricalWindows') }}
-            </p>
           </section>
         </div>
 
 
         <section class="flex min-w-0 flex-col gap-3">
-          <h3 class="font-semibold">{{ mode === 'Ctf' || isAwdp ? $t('leaderboard.label.solvedChallenges') : $t('leaderboard.label.challengeDetails') }}</h3>
-          <p v-if="mode === 'Ctf' || isAwdp" class="text-xs text-muted-foreground">{{ $t('leaderboard.scoreboardTeam.description.successfulChallengesShownFirst') }}</p>
+          <h3 class="font-semibold">{{ $t('leaderboard.label.challengeDetails') }}</h3>
           <Empty v-if="!rows.length" class="border">
             <EmptyDescription>{{ team.achievements == null && (mode === 'Ctf' || isAwdp) ? $t('leaderboard.scoreboardTeam.description.snapshotSolverAttributionYet') : $t('leaderboard.scoreboardTeam.description.teamSolvedChallengesYet') }}</EmptyDescription>
           </Empty>
@@ -95,7 +87,9 @@ const { ChartSpline, Flag, ShieldCheck, Target, Trophy, scoreboardRankingStateLa
                 <TableHead v-if="mode === 'Ctf' || isAwdp" class="whitespace-nowrap">{{ $t('leaderboard.label.solved.detailDialogView') }}</TableHead>
                 <TableHead v-if="isAwdp" class="whitespace-nowrap text-right">{{ $t('common.label.attackScore') }}</TableHead>
                 <TableHead v-if="isAwdp" class="whitespace-nowrap text-right">{{ $t('common.label.defenseScore') }}</TableHead>
-                <TableHead class="whitespace-nowrap text-right">{{ $t('challengeWriteUp.grossLabel') }}</TableHead><TableHead class="whitespace-nowrap text-right">{{ $t('challengeWriteUp.deductionLabel') }}</TableHead><TableHead class="whitespace-nowrap text-right">{{ $t('challengeWriteUp.grossLabel') }}</TableHead><TableHead class="whitespace-nowrap text-right">{{ $t('challengeWriteUp.deductionLabel') }}</TableHead><TableHead class="whitespace-nowrap text-right">{{ scoreLabel }}</TableHead>
+                <TableHead class="whitespace-nowrap text-right">{{ $t('challengeWriteUp.grossLabel') }}</TableHead>
+                <TableHead class="whitespace-nowrap text-right">{{ $t('challengeWriteUp.deductionLabel') }}</TableHead>
+                <TableHead class="whitespace-nowrap text-right">{{ scoreLabel }}</TableHead>
               </TableRow></TableHeader>
               <TableBody>
                 <template v-for="row in rows" :key="row.group.competitionChallengeId">
@@ -111,11 +105,15 @@ const { ChartSpline, Flag, ShieldCheck, Target, Trophy, scoreboardRankingStateLa
                         <span v-if="row.signals.showShield">{{ row.signals.shieldSucceeded ? $t('common.label.defenseSucceeded') : $t('leaderboard.label.successfulDefense') }}</span>
                       </div>
                     </TableCell>
-                    <TableCell v-if="mode === 'Ctf' || isAwdp" class="max-w-48 whitespace-normal break-words">{{ achievement?.displayName || $t('leaderboard.label.solverRecorded') }}</TableCell>
+                    <TableCell v-if="mode === 'Ctf' || isAwdp" class="max-w-48 whitespace-normal break-words">{{ achievement ? achievement.displayName || $t('leaderboard.label.solverRecorded') : $t('common.label.symbol') }}</TableCell>
                     <TableCell v-if="mode === 'Ctf' || isAwdp" class="whitespace-nowrap font-mono text-xs tabular-nums">{{ achievement?.occurredAt ? formatDateTime(achievement.occurredAt) : $t('common.label.symbol') }}</TableCell>
                     <TableCell v-if="isAwdp && index === 0" :rowspan="Math.max(1, row.achievements.length)" class="whitespace-nowrap text-right font-mono tabular-nums">{{ row.attackScore }} {{ $t('common.label.pts.scoreTrendChart') }}</TableCell>
                     <TableCell v-if="isAwdp && index === 0" :rowspan="Math.max(1, row.achievements.length)" class="whitespace-nowrap text-right font-mono tabular-nums">{{ row.defenseScore }} {{ $t('common.label.pts.scoreTrendChart') }}</TableCell>
-                    <TableCell v-if="index === 0" :rowspan="Math.max(1, row.achievements.length)" class="whitespace-nowrap text-right font-mono tabular-nums">{{ row.benefit?.grossPoints ?? 0 }}</TableCell><TableCell v-if="index === 0" :rowspan="Math.max(1, row.achievements.length)" class="whitespace-nowrap text-right font-mono tabular-nums">{{ row.benefit?.writeUpDeductionPoints ?? 0 }}</TableCell><TableCell v-if="index === 0" :rowspan="Math.max(1, row.achievements.length)" class="whitespace-nowrap text-right font-mono tabular-nums">{{ row.benefit?.grossPoints ?? 0 }}</TableCell><TableCell v-if="index === 0" :rowspan="Math.max(1, row.achievements.length)" class="whitespace-nowrap text-right font-mono tabular-nums">{{ row.benefit?.writeUpDeductionPoints ?? 0 }}</TableCell><TableCell v-if="index === 0" :rowspan="Math.max(1, row.achievements.length)" class="whitespace-nowrap text-right font-mono font-semibold tabular-nums">{{ row.score }} {{ $t('common.label.pts.scoreTrendChart') }}</TableCell>
+                    <template v-if="index === 0">
+                      <TableCell :rowspan="Math.max(1, row.achievements.length)" class="whitespace-nowrap text-right font-mono tabular-nums">{{ row.benefit?.grossPoints ?? 0 }}</TableCell>
+                      <TableCell :rowspan="Math.max(1, row.achievements.length)" class="whitespace-nowrap text-right font-mono tabular-nums">{{ row.benefit?.writeUpDeductionPoints ?? 0 }}</TableCell>
+                      <TableCell :rowspan="Math.max(1, row.achievements.length)" class="whitespace-nowrap text-right font-mono font-semibold tabular-nums">{{ row.score }} {{ $t('common.label.pts.scoreTrendChart') }}</TableCell>
+                    </template>
                   </TableRow>
                 </template>
               </TableBody>
