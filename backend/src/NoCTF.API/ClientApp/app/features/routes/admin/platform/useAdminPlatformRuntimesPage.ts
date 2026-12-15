@@ -190,6 +190,13 @@ export function useAdminPlatformRuntimesPage() {
 
   const RuntimeAccessUrl = markRaw(RuntimeAccessUrlComponent)
 
+  function actionTarget(item: PlatformRuntime) {
+    const runtime = item.runtime
+    const team = teamLabel(item)
+    const teamId = runtime?.sourceTeamId ?? runtime?.teamId
+    return [item.challengeTitle, team === teamId ? team.slice(-8) : team, runtime?.id?.slice(-8)]
+      .filter(Boolean).join(' · ')
+  }
   const viewBindings = {
       RuntimeFlagsPanel, adminCompetitionPath, adminRuntimeTeamPath, adminRuntimeChallengePath, adminRuntimePath, detailOpen, detailLoading, detailError,
       formatCapacityAmount, runnerFailureLabel, ExternalLinkIcon, RuntimeAccessUrl,
@@ -219,6 +226,7 @@ export function useAdminPlatformRuntimesPage() {
       forceTerminatePending,
       forceTerminationError,
       teamLabel,
+      actionTarget,
       stateBadgeVariant,
       canTerminate,
       openTermination,

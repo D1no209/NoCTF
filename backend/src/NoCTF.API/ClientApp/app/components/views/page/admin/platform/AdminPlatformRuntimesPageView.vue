@@ -8,14 +8,6 @@ const { RuntimeFlagsPanel, adminCompetitionPath, adminRuntimeTeamPath, adminRunt
 
 <template>
   <div class="flex min-w-0 flex-col gap-4">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-lg font-semibold">{{ $t('common.label.runtimeContainers') }}</h2>
-      <Button variant="outline" size="sm" :disabled="loading" @click="refresh">
-        <Spinner v-if="loading" data-icon="inline-start" />
-        <RefreshCw v-else data-icon="inline-start" />
-        {{ $t('common.label.refresh') }}
-      </Button>
-    </div>
     <Card>
       <CardHeader class="sr-only">
         <CardTitle>{{ $t('common.label.applyFilters') }}</CardTitle>
@@ -61,30 +53,30 @@ const { RuntimeFlagsPanel, adminCompetitionPath, adminRuntimeTeamPath, adminRunt
                 </SelectGroup></SelectContent>
               </Select>
             </Field>
-            <Field orientation="horizontal">
+            <Field orientation="horizontal" class="flex-wrap">
               <Button type="submit" size="sm" :disabled="loading">
                 <Spinner v-if="loading" data-icon="inline-start" />{{ $t('common.label.applyFilters') }}
               </Button>
               <Button type="button" variant="ghost" size="sm" :disabled="loading" @click="clearFilters">{{ $t('common.label.clear') }}</Button>
+              <Hint :content="$t('runtime.platformRuntimes.description.pageRefreshesAutomaticallyEvery')">
+                <Button type="button" variant="outline" size="icon-sm" :disabled="loading" :aria-label="$t('common.label.refresh')" @click="refresh">
+                  <Spinner v-if="loading" /><RefreshCw v-else />
+                </Button>
+              </Hint>
             </Field>
           </FieldGroup>
         </UiForm>
       </CardContent>
     </Card>
-    <div class="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground" role="status">
-      <span>{{ $t('runtime.label.activeContainersLoaded', { count: items.length }) }}</span>
-      <span>{{ $t('runtime.platformRuntimes.description.pageRefreshesAutomaticallyEvery') }}</span>
-    </div>
 
     <Alert v-if="error" variant="destructive">
       <AlertDescription>{{ $message(error.message) }}</AlertDescription>
     </Alert>
 
     <Skeleton v-if="loading && !initialized" class="h-64 w-full" />
-    <Empty v-else-if="initialized && items.length === 0 && !error" class="border border-dashed py-14">
+    <Empty v-else-if="initialized && items.length === 0 && !error" class="border border-dashed py-14" role="status">
       <EmptyHeader>
         <EmptyTitle>{{ $t('runtime.platformRuntimes.description.thereRuntimeInstancesMatch') }}</EmptyTitle>
-        <EmptyDescription>{{ $t('runtime.platformRuntimes.description.queuedProvisioningRunningStopping') }}</EmptyDescription>
       </EmptyHeader>
     </Empty>
 
@@ -122,12 +114,13 @@ const { RuntimeFlagsPanel, adminCompetitionPath, adminRuntimeTeamPath, adminRunt
             </TableCell>
             <TableCell class="text-right">
               <div class="flex flex-wrap justify-end gap-1">
-                <Button variant="ghost" size="sm" @click="onClickDetailTarget(item)">{{ $t('common.label.details') }}</Button>
+                <Button variant="ghost" size="sm" :aria-label="$t('runtime.actions.details', { target: state.actionTarget(item) })" @click="onClickDetailTarget(item)">{{ $t('common.label.details') }}</Button>
                 <Button
                   v-if="canTerminate(item)"
                   variant="destructive"
                   size="sm"
                   :disabled="terminatePending || forceTerminatePending"
+                  :aria-label="$t('runtime.actions.terminate', { target: state.actionTarget(item) })"
                   @click="openTermination(item)"
                 >
                   {{ $t('runtime.label.terminate') }}
@@ -137,6 +130,7 @@ const { RuntimeFlagsPanel, adminCompetitionPath, adminRuntimeTeamPath, adminRunt
                   variant="destructive"
                   size="sm"
                   :disabled="terminatePending || forceTerminatePending"
+                  :aria-label="$t('runtime.actions.forceTerminate', { target: state.actionTarget(item) })"
                   @click="openForceTermination(item)"
                 >
                   {{ $t('runtime.label.forcedTermination') }}
